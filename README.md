@@ -1,5 +1,10 @@
 # siproc
 
+> **Written with AI assistance.** This package was developed with Claude Opus 5
+> (Anthropic). Every example in `si-sample.tex` compiles and every number it
+> computes has been verified against an independent calculation, but check the
+> output against your own data before you rely on it in a publication.
+
 A LaTeX package for typesetting the experimental section of a Supporting
 Information file with as little manual editing as possible.
 
