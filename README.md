@@ -1,0 +1,213 @@
+# siproc
+
+A LaTeX package for typesetting the experimental section of a Supporting
+Information file with as little manual editing as possible.
+
+You give the structure image, the molecular formula, the amounts you weighed
+in and the data as your instrument prints them. The package does the
+formatting, the arithmetic and a set of consistency checks.
+
+![A compound entry produced by siproc](doc/example.png)
+
+## What it does for you
+
+* **Structure on the left, procedure wrapped around it.** The image is looked
+  up automatically as `images/<compound number>.pdf`, so naming your ChemDraw
+  exports after the compound numbers is all it takes. A structure too large to
+  sit beside the text is centred above it instead.
+* **Amounts and yields are computed** from the molecular formulas, so you type
+  `1.2` and get `(240 mg, 1.10 mmol)`. Densities and solution molarities give
+  volumes.
+* **NMR data are formatted as you paste them.** `J` becomes italic, `J_{CF}`
+  becomes a subscript, `7.30-7.25` becomes an en dash, `8.5Hz` becomes
+  `8.5 Hz`, `CDCl3` and `DMSO-d6` get their subscripts. A whole line copied
+  from MestReNova or TopSpin can be dropped in with `\nmrline`.
+* **HRMS is built from the neutral formula.** You give `C13H10BrNO` and the ion
+  type; the package writes `[M + H]⁺ calcd for C13H11BrNO⁺ 276.0019` and works
+  out the exact mass itself.
+* **Elemental analysis percentages are computed** from the formula; you only
+  type what you measured.
+* **Consistency checks** run on every compound and write to the `.log` only:
+  the `1H` integrals are added up and compared with the formula, the number of
+  `13C` signals is compared with the carbon count, every peak list is checked
+  for decreasing shifts, a calculated *m/z* you supply is checked against the
+  formula, and found values are checked against the ppm and EA limits.
+
+Nothing in the output depends on a particular journal: every label and every
+line format can be redefined with a key.
+
+## Installation
+
+Copy `siproc.sty` next to your `.tex` file. That is all it needs.
+
+For a permanent installation put it in your local texmf tree, e.g.
+`~/texmf/tex/latex/siproc/siproc.sty`, and run `texhash`.
+
+On Overleaf, upload `siproc.sty` into the project.
+
+### Requirements
+
+* **pdfLaTeX.** Classic `latex` + `dvips` works too, with `.eps` images.
+  LuaLaTeX and XeLaTeX compile as well.
+* Packages: `graphicx`, `wrapstuff`, `needspace` — all part of a current TeX
+  distribution. `wrapstuff` needs TeX Live 2022 or newer (Overleaf, MiKTeX and
+  TeX Live all carry it).
+* Structure images as PDF (best), PNG or JPEG.
+
+## Quick start
+
+```latex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{siproc}
+\usepackage[hidelinks]{hyperref}   % optional, makes \cmpd and \procref links
+
+\begin{document}
+
+\begin{procedure}{A}{Amide coupling with EDC/HOBt}
+To a solution of the carboxylic acid (1.0~equiv) in dry \chem{CH2Cl2} ...
+\end{procedure}
+
+\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+Following \procref{A}, 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} and
+aniline \reagent[d=1.022]{C6H7N}{1.1} in \chem{CH2Cl2} (5~mL) gave \cmpd{3a}
+as a white solid \yield{235}.
+\Rf{0.32}{hexane/EtOAc 4:1}
+\MP{203-205}
+\HNMR{400}{DMSO-d6}{10.27 (s, 1H), 7.91 (d, J = 8.6 Hz, 2H), 7.77 (d, J = 7.8 Hz, 2H), 7.74 (d, J = 8.6 Hz, 2H), 7.36 (t, J = 7.9 Hz, 2H), 7.11 (t, J = 7.4 Hz, 1H)}
+\CNMR{101}{DMSO-d6}{164.6, 139.0, 134.1, 131.4, 129.8, 128.7, 125.2, 123.9, 120.5}
+\HRMS{}{}{276.0022}
+\EA{C 56.40, H 3.71, N 5.01}
+\end{compound}
+
+\end{document}
+```
+
+With `images/3a.pdf` present this produces the entry shown at the top of this
+page: the structure on the left, the procedure wrapped around it, and below it
+
+> *R*<sub>f</sub> = 0.32 (hexane/EtOAc 4:1).
+> mp 203–205 °C.
+> <sup>1</sup>H NMR (400 MHz, DMSO-*d*<sub>6</sub>) δ 10.27 (s, 1H), …
+> HRMS (ESI) *m/z*: [M + H]<sup>+</sup> calcd for C<sub>13</sub>H<sub>11</sub>BrNO<sup>+</sup> 276.0019; found 276.0022.
+> Anal. Calcd for C<sub>13</sub>H<sub>10</sub>BrNO: C, 56.55; H, 3.65; N, 5.07. Found: C, 56.40; H, 3.71; N, 5.01.
+
+`si-sample.tex` in this repository is a complete document with thirteen worked
+examples and a reference table of every command; `si-sample.pdf` is the
+typeset result.
+
+## Commands
+
+### Environments
+
+| | |
+|---|---|
+| `\begin{compound}[keys]{number}{name}` | one compound: heading, structure image, procedure, data |
+| `\begin{procedure}[keys]{letter}{title}` | a general procedure, referred to with `\procref` |
+
+### Data lines
+
+The full stops and semicolons between data lines are added by the package —
+do not type them.
+
+| | |
+|---|---|
+| `\HNMR[extra]{MHz}{solvent}{data}` | also `\CNMR`, `\FNMR`, `\PNMR` |
+| `\NMR[extra]{nucleus}{MHz}{solvent}{data}` | any nucleus, e.g. `{11B}`, `{29Si}`, `{13C{1H}}` |
+| `\nmrline{whole line}` | the line as the spectrometer software prints it |
+| `\HRMS[ion]{formula}{calcd}{found}` | empty formula = the compound's `formula=`; empty `calcd` = computed |
+| `\EA[formula]{found}` | calculated percentages come from the formula |
+| `\HPLC[keys]{column}{eluent}{flow}{nm}{tR1}{tR2}` | `areas={98,2}` gives the ee and marks the major peak |
+| `\Rf{value}{eluent}` | |
+| `\MP[note]{range}` | |
+| `\IR[method]{bands}` | |
+| `\alphaD[temp]{value}{c}{solvent}` | |
+| `\known[\cite{...}]` | "The spectroscopic data are in accordance with …" |
+| `\dataline{free text}` | anything else, formatted like the other lines |
+
+### Amounts
+
+| | |
+|---|---|
+| `\reagent[keys]{formula or M}{amount}` | `(201 mg, 1.00 mmol)` |
+| `\yield[keys]{mass}` | `(235 mg, 0.851 mmol, 85%)` |
+| `\yield*{mass}` | `85%` |
+
+The amount may be `1.00 mmol`, `201 mg`, `1.2 g`, `0.10 mL`, `5 mol\%` or a
+plain number, which means equivalents. **The first absolute amount in a
+compound is the limiting reagent**; if it is not mentioned first, set the scale
+with `\begin{compound}[mmol=1.00]`.
+
+Keys of `\reagent`: `d=` density in g/mL (prints a volume), `c=` molarity
+(prints the volume of a solution), `M=` molar mass given by hand, `equiv`
+(print the equivalents), `parens=false`.
+Keys of `\yield`: `ratio=` product per limiting reagent (use `ratio=0.5` for a
+homocoupling), `formula=`, `M=`, `parens=false`.
+
+### In running text
+
+| | |
+|---|---|
+| `\cmpd{3a}` | the compound number in bold, linked |
+| `\procref{A}` | "General Procedure A", linked |
+| `\chem{CH2Cl2}` | a formula with its subscripts |
+| `\cname{tert-butyl N-benzylcarbamate}` | a name with its italics |
+
+## Keys
+
+Set them for the whole document with `\siprocsetup{...}`, for one compound in
+the optional argument of the environment, or as package options.
+
+| key | default | |
+|---|---|---|
+| `formula` | — | molecular formula of the compound; drives `\yield`, `\HRMS`, `\EA` and the checks |
+| `image` | the compound number | other file name, or `none` |
+| `imagedir` | `images/` | where the structures live |
+| `imagewidth`, `imageheight` | `0.32\linewidth`, `5.5cm` | bounds of a wrapped structure |
+| `place` | `auto` | `wrap` or `above` to decide by hand |
+| `minscale` | `0.75` | below this shrink factor a structure goes above the text |
+| `side` | `left` | `right` puts the structure on the right |
+| `bigheight` | `0.4\textheight` | bound for a structure above the text |
+| `data` | `lines` | `runin` puts all data in one paragraph |
+| `databelow` | `true` | start the data below the structure |
+| `autoname` | `true` | italicise *N*-, *tert*-, (*E*)-, 1*H*- … in names |
+| `toc` | `false` | list the compounds in the table of contents |
+| `mmol` | — | the scale, when the limiting reagent is not mentioned first |
+| `showequiv`, `parens` | `false`, `true` | how `\reagent` prints |
+| `ion`, `ionization` | `M+H`, `ESI` | defaults for `\HRMS` |
+| `checks` | `true` | the consistency checks |
+| `ppmlimit`, `ealimit` | `5`, `0.4` | when to complain about a deviation |
+| `mzdigits`, `massdigits`, `voldigits`, `moldigits`, `yielddigits`, `eedigits` | `4`, `3`, `2`, `3`, `0`, `0` | digits and significant figures |
+| `missing` | `box` | `none` leaves no placeholder for a missing image |
+| `labelprefix` | `cmpd:` | prefix of the generated `\label`s |
+| `heading`, `hrmsformat`, `procname`, `mplabel`, `knowntext` | — | redefine any label or line format |
+
+The package header in `siproc.sty` documents every key and command in full.
+
+## What the checks report
+
+Everything below goes to the `.log` and to the terminal. The typeset text is
+never changed by a check.
+
+```
+Package siproc Warning: Compound '12': the 1H integrals add up to 11 H,
+(siproc)                but C16H13NO has 13 H.
+Package siproc Warning: Compound '12': 17 13C signals are listed, but
+(siproc)                C16H13NO has only 16 C.
+Package siproc Warning: Compound '12': in the 13C NMR data 141.2 is listed
+(siproc)                after 139, so the shifts do not decrease steadily.
+Package siproc Warning: Compound '12': found and calculated m/z differ by
+(siproc)                29.1 ppm (> 5 ppm).
+```
+
+Exchangeable protons you left out are a normal reason for the first one, so
+the checks are advice, not errors.
+
+## Licence
+
+LaTeX Project Public License 1.3c or later — see [LICENSE](LICENSE).
+
+## Contributing
+
+Issues and pull requests are welcome. If you report a problem, please attach a
+minimal `.tex` file that shows it, together with the `.log`.

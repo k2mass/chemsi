@@ -1,0 +1,37 @@
+name: compile
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sample:
+    name: Compile the sample document
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Compile si-sample.tex with pdfLaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: si-sample.tex
+          latexmk_use_lualatex: false
+          args: -pdf -interaction=nonstopmode -halt-on-error -file-line-error
+
+      - name: Fail if the package reported a problem
+        run: |
+          if grep -q "Package siproc Warning" si-sample.log; then
+            echo "::error::siproc reported a warning while typesetting the sample"
+            grep -A3 "Package siproc Warning" si-sample.log
+            exit 1
+          fi
+          echo "No siproc warnings."
+
+      - name: Upload the typeset sample
+        uses: actions/upload-artifact@v4
+        with:
+          name: si-sample
+          path: si-sample.pdf

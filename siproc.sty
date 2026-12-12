@@ -1,0 +1,2419 @@
+%% =====================================================================
+%%  siproc.sty  --  typesetting experimental procedures (Supporting
+%%                  Information) with minimal manual editing
+%%  Version 5.0 (2026/12/12)
+%%  Engine: pdfLaTeX (classic latex + dvips also works, with .eps images)
+%%
+%%  Copyright (C) 2026 <YOUR NAME>
+%%
+%%  This work may be distributed and/or modified under the conditions of
+%%  the LaTeX Project Public License, either version 1.3c of this license
+%%  or (at your option) any later version.  The latest version of this
+%%  license is in https://www.latex-project.org/lppl.txt and version 1.3c
+%%  or later is part of all distributions of LaTeX version 2008 or later.
+%%
+%%  This work has the LPPL maintenance status 'maintained'.
+%%  The Current Maintainer of this work is <YOUR NAME>.
+%%  This work consists of the file siproc.sty.
+%% ---------------------------------------------------------------------
+%%  ONE COMPOUND
+%%    \begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+%%      4-Bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} ...
+%%      aniline \reagent[d=1.022]{C6H7N}{1.1} ...
+%%      ... afforded \cmpd{3a} as a white solid \yield{235}.
+%%      \Rf{0.35}{hexane/EtOAc 4:1}
+%%      \MP{145-147}
+%%      \HNMR{400}{CDCl3}{7.85 (d, J = 8.5 Hz, 2H), ...}
+%%      \CNMR{101}{CDCl3}{165.8, 140.1, ...}
+%%      \HRMS{}{}{276.0022}               % formula taken from formula=
+%%      \EA{C 56.40, H 3.71, N 5.01}      % calculated values are computed
+%%    \end{compound}
+%%
+%%  STRUCTURE IMAGE
+%%    Looked up automatically as <imagedir>/<number>.(pdf|png|jpg|jpeg),
+%%    e.g. images/3a.pdf, so if the files are named after the compound
+%%    numbers nothing has to be given.  Another file: image=..., no image
+%%    at all: image=none.  Export the structures from your drawing program
+%%    as PDF (best) or PNG; the extensions searched are the ones your
+%%    graphics driver knows (pdflatex: pdf, png, jpg, jpeg; classic latex
+%%    with dvips: eps, ps).
+%%    Placement (place=auto|wrap|above):
+%%      auto  (default) the image goes on the left (side=right: right) and
+%%            the procedure wraps around it; a LARGE structure that would
+%%            have to be shrunk below minscale (default 0.75) to fit next
+%%            to the text is centred above the procedure at full width
+%%      wrap  always wrap (the image is shrunk to imagewidth x imageheight)
+%%      above always centred above the text (max. \linewidth x bigheight)
+%%
+%%  AMOUNTS AND YIELD (computed from molecular formulas, average weights)
+%%    \reagent[opts]{formula or M}{amount}  -> "(201 mg, 1.00 mmol)"
+%%       amount: "1.00 mmol" | "201 mg" | "1.2 g" | "0.10 mL" | "1.1"
+%%               (= equiv) | "5 mol\%"
+%%       The first absolute amount (mmol, mg, g, mL) is the limiting
+%%       reagent (1 equiv), or set it with \begin{compound}[mmol=1.00].
+%%       opts: d=<density, g/mL> -> volume;  c=<molarity, M> -> volume of
+%%             solution;  equiv (show equivalents);  parens=false
+%%    \yield[opts]{mass}   -> "(235 mg, 0.851 mmol, 85%)"  (mg; or "1.2 g")
+%%    \yield*{mass}        -> "85%"
+%%       uses formula= of the compound; opts: ratio=<product/limiting>
+%%
+%%  DATA COMMANDS (inside compound they go below the procedure; the full
+%%  stops / semicolons are added by the package -- do not type them)
+%%    \HNMR[extra]{MHz}{solvent}{data}    (\CNMR, \FNMR, \PNMR alike)
+%%    \NMR[extra]{nucleus}{MHz}{solvent}{data}  e.g. \NMR{11B}{128}{CDCl3}{..}
+%%    \nmrline{<whole line as the spectrometer software prints it>}
+%%       e.g. \nmrline{1H NMR (400 MHz, CDCl3) d 7.85 (d, J = 8.5 Hz, 2H), ..}
+%%       nucleus, frequency and solvent are read off the line itself, so a
+%%       line pasted from MestReNova/TopSpin needs no splitting up
+%%    \HRMS[ion]{formula}{calcd}{found}
+%%       - formula = NEUTRAL molecule (empty -> formula=); the ion formula
+%%         (e.g. C13H11BrNO+) is built from the ion type
+%%       - ion: M+H (default), M+Na, M+K, M+NH4, M-H, M+, [M+2H]2+, ...
+%%         e.g. \HRMS[M+Na]{..}{..}{..} or \HRMS[ion=M-H, ionization=APCI]
+%%       - empty calcd ({}) -> computed (monoisotopic, electron mass
+%%         subtracted); a given value is checked against the formula
+%%    \EA[formula]{found}   e.g. \EA{C 56.40, H 3.71, N 5.01}
+%%       calculated C/H/N/... % from the formula (default formula=)
+%%    \HPLC[opts]{column}{eluent}{flow}{nm}{tR1}{tR2}
+%%       opts: areas={a1, a2} (peak areas -> ee and major/minor),
+%%             ee=96, major=1|2 (which peak is the major one), T=25
+%%    \Rf{value}{eluent}   \MP[note]{range}   \IR[method]{bands}
+%%    \alphaD[temp]{value}{c}{solvent}   \known[\cite{..}]   \dataline{text}
+%%
+%%  CHECKS (checks=false switches them off; they only write to the .log
+%%  and never change the typeset text)
+%%    - the 1H integrals are added up and compared with the H count of
+%%      formula=
+%%    - the number of 13C signals must not exceed the C count of formula=
+%%    - the shifts of every peak list must decrease steadily
+%%    - HRMS: a calculated m/z you give is checked against the formula,
+%%      and the deviation of the found value against ppmlimit
+%%    - EA: every found percentage against ealimit
+%%
+%%  GENERAL PROCEDURES
+%%    \begin{procedure}[image=scheme]{A}{Amide coupling} ... \end{procedure}
+%%    \procref{A}  -> "General Procedure A" (linked)
+%%
+%%  Automatic formatting in NMR data:
+%%    J -> italic J;  J_{CF}, JCF -> subscript;  3J -> superscript 3;
+%%    7.30-7.25 -> en dash;  -62.5 -> minus sign;  "8.5Hz" -> 8.5 Hz;
+%%    CDCl3 -> CDCl_3, DMSO-d6 -> DMSO-d_6 (italic d);  13C{1H} -> ^13C{^1H}
+%%  Compound names: N-, O-, S-, P-, tert-, sec-, n-, o-, m-, p-, 1H-, (E),
+%%    (1R,2S) are italicised automatically (autoname=false switches it off)
+%%
+%%  Other commands: \cmpd{3a} (bold, linked compound number),
+%%    \chem{CH2Cl2} (formula in running text), \cname{tert-butyl ...}
+%%    (compound name with automatic italics), \siprocsetup{key=value}
+%%
+%%  Keys (\siprocsetup or environment option):
+%%    data=lines|runin, side=left|right, place=auto|wrap|above, minscale,
+%%    bigheight, databelow, autoname, toc, imagedir, imagewidth,
+%%    imageheight, scale, gap, beforeskip, missing=box|none, cnmr, ion,
+%%    ionization, electron, ppmlimit, mzdigits, temp, datafont,
+%%    labelprefix, showequiv, parens, massdigits, voldigits, moldigits,
+%%    yielddigits, ealimit, eedigits, heading, hrmsformat, mplabel,
+%%    procname, knowntext, checks
+%%    per compound only: image, label, formula, mmol
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}[2021/06/01]
+\ProvidesExplPackage{siproc}{2026/12/12}{5.0}
+  {Experimental procedures for Supporting Information}
+
+\RequirePackage{graphicx}
+\RequirePackage{wrapstuff}
+\RequirePackage{needspace}
+
+\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
+\cs_generate_variant:Nn \regex_extract_once:NnNTF { NV }
+\cs_generate_variant:Nn \str_if_eq:nnTF { Vn }
+\cs_generate_variant:Nn \str_if_eq:nnF  { Vn }
+\cs_generate_variant:Nn \regex_extract_all:nnN { nV }
+\cs_generate_variant:Nn \regex_match:nnTF { nV }
+\cs_generate_variant:Nn \prop_gput:Nnn { Nxx , NnV }
+\cs_generate_variant:Nn \prop_item:Nn { NV }
+\cs_generate_variant:Nn \regex_match:NnTF { NV }
+
+% =====================================================================
+%  Variables
+% =====================================================================
+% settings
+\bool_new:N \l__siproc_runin_bool
+\bool_new:N \l__siproc_clear_bool
+\bool_new:N \l__siproc_itname_bool
+\bool_new:N \l__siproc_toc_bool
+\bool_new:N \l__siproc_electron_bool
+\bool_new:N \l__siproc_placeholder_bool
+\bool_new:N \l__siproc_showeq_bool
+\bool_new:N \l__siproc_paren_bool
+
+\tl_new:N \l__siproc_imgdir_tl
+\tl_new:N \l__siproc_imgwidth_tl
+\tl_new:N \l__siproc_imgheight_tl
+\tl_new:N \l__siproc_bigheight_tl
+\tl_new:N \l__siproc_minscale_tl
+\tl_new:N \l__siproc_placement_tl
+\tl_new:N \l__siproc_scale_tl
+\tl_new:N \l__siproc_gap_tl
+\tl_new:N \l__siproc_before_tl
+\tl_new:N \l__siproc_cnuc_tl
+\tl_new:N \l__siproc_ppm_tl
+\tl_new:N \l__siproc_digits_tl
+\tl_new:N \l__siproc_labelprefix_tl
+\tl_new:N \l__siproc_datafont_tl
+\tl_new:N \l__siproc_ion_tl
+\tl_new:N \l__siproc_source_tl
+\tl_new:N \l__siproc_temp_tl
+\tl_new:N \l__siproc_mp_tl
+\tl_new:N \l__siproc_side_tl
+\tl_new:N \l__siproc_sfmass_tl
+\tl_new:N \l__siproc_sfvol_tl
+\tl_new:N \l__siproc_sfmmol_tl
+\tl_new:N \l__siproc_yielddig_tl
+\tl_new:N \l__siproc_ealimit_tl
+\tl_new:N \l__siproc_eedig_tl
+\tl_new:N \l__siproc_equivword_tl
+\tl_new:N \l__siproc_known_tl
+
+% per compound
+\bool_new:N \l__siproc_inside_bool
+\bool_new:N \l__siproc_hasimg_bool
+\bool_new:N \l__siproc_wrap_bool
+\bool_new:N \g__siproc_items_bool
+\bool_new:N \l__siproc_sentence_bool
+\bool_new:N \l__siproc_checks_bool
+\bool_new:N \l__siproc_warned_bool
+\tl_new:N \l__siproc_chk_tl
+\tl_new:N \l__siproc_base_nuc_tl
+\tl_new:N \l__siproc_ln_nuc_tl
+\tl_new:N \l__siproc_ln_cond_tl
+\tl_new:N \l__siproc_ln_data_tl
+\tl_new:N \l__siproc_ln_freq_tl
+\tl_new:N \l__siproc_ln_solv_tl
+\tl_new:N \l__siproc_ln_extra_tl
+\seq_new:N \l__siproc_chk_seq
+\seq_new:N \l__siproc_pk_seq
+\seq_new:N \l__siproc_line_seq
+\seq_new:N \l__siproc_cond_seq
+\fp_new:N \l__siproc_sum_fp
+\fp_new:N \l__siproc_prev_fp
+\seq_new:N \g__siproc_cmpd_seq
+\tl_new:N \l__siproc_img_tl
+\tl_new:N \l__siproc_label_tl
+\tl_new:N \l__siproc_number_tl
+\tl_new:N \l__siproc_name_tl
+\tl_new:N \l__siproc_cformula_tl
+\tl_new:N \l__siproc_toc_tl
+\tl_new:N \l__siproc_file_tl
+
+% scratch
+\tl_new:N \l__siproc_tmp_tl
+\tl_new:N \l__siproc_it_tl
+\tl_new:N \l__siproc_nuc_tl
+\tl_new:N \l__siproc_data_tl
+\tl_new:N \l__siproc_va_tl
+\tl_new:N \l__siproc_vb_tl
+\tl_new:N \l__siproc_vc_tl
+\tl_new:N \l__siproc_vd_tl
+\seq_new:N \l__siproc_parts_seq
+\seq_new:N \l__siproc_tmp_seq
+\box_new:N \l__siproc_img_box
+\box_new:N \l__siproc_tmp_box
+\dim_new:N \l__siproc_w_dim
+\dim_new:N \l__siproc_h_dim
+\fp_new:N  \l__siproc_f_fp
+
+% formulas, HRMS
+\tl_new:N \l__siproc_cur_ion_tl
+\tl_new:N \l__siproc_cur_src_tl
+\tl_new:N \l__siproc_formula_tl
+\tl_new:N \l__siproc_ftmp_tl
+\tl_new:N \l__siproc_atmp_tl
+\tl_new:N \l__siproc_frag_tl
+\tl_new:N \l__siproc_fdisp_tl
+\tl_new:N \l__siproc_ionin_tl
+\tl_new:N \l__siproc_ionbr_tl
+\tl_new:N \l__siproc_ionadd_tl
+\tl_new:N \l__siproc_ioncn_tl
+\tl_new:N \l__siproc_ioncs_tl
+\tl_new:N \l__siproc_iontail_tl
+\tl_new:N \l__siproc_ioninner_tl
+\tl_new:N \l__siproc_iondisp_tl
+\tl_new:N \l__siproc_chargedisp_tl
+\tl_new:N \l__siproc_calc_tl
+\tl_new:N \l__siproc_found_tl
+\tl_new:N \l__siproc_calcdisp_tl
+\tl_new:N \l__siproc_founddisp_tl
+\tl_new:N \l__siproc_n_tl
+\tl_new:N \l__siproc_m_tl
+\tl_new:N \l__siproc_unknown_tl
+\tl_new:N \l__siproc_fa_tl
+\tl_new:N \l__siproc_fb_tl
+\seq_new:N \l__siproc_el_seq
+\seq_new:N \l__siproc_sorted_seq
+\seq_new:N \l__siproc_ion_seq
+\prop_new:N \l__siproc_count_prop
+\int_new:N \l__siproc_mult_int
+\int_new:N \l__siproc_z_int
+\fp_new:N \l__siproc_mass_fp
+\fp_new:N \l__siproc_ppmval_fp
+\bool_new:N \l__siproc_fok_bool
+\bool_new:N \l__siproc_massok_bool
+
+% amounts, yield, EA, HPLC
+\fp_new:N \g__siproc_base_fp
+\bool_new:N \g__siproc_base_bool
+\fp_new:N \l__siproc_mw_fp
+\bool_new:N \l__siproc_mwok_bool
+\fp_new:N \l__siproc_mmol_fp
+\fp_new:N \l__siproc_mg_fp
+\fp_new:N \l__siproc_ml_fp
+\fp_new:N \l__siproc_x_fp
+\fp_new:N \l__siproc_sv_fp
+\fp_new:N \l__siproc_r_fp
+\int_new:N \l__siproc_d_int
+\bool_new:N \l__siproc_amtok_bool
+\tl_new:N \l__siproc_amtnum_tl
+\tl_new:N \l__siproc_mode_tl
+\tl_new:N \l__siproc_r_d_tl
+\tl_new:N \l__siproc_r_c_tl
+\tl_new:N \l__siproc_r_mw_tl
+\bool_new:N \l__siproc_r_showeq_bool
+\bool_new:N \l__siproc_r_paren_bool
+\tl_new:N \l__siproc_p_ratio_tl
+\tl_new:N \l__siproc_p_formula_tl
+\tl_new:N \l__siproc_ea_formula_tl
+\tl_new:N \l__siproc_ea_calc_tl
+\tl_new:N \l__siproc_ea_found_tl
+\seq_new:N \l__siproc_ea_seq
+\seq_new:N \l__siproc_ea_el_seq
+\prop_new:N \l__siproc_ea_found_prop
+\tl_new:N \l__siproc_h_ee_tl
+\tl_new:N \l__siproc_h_area_tl
+\tl_new:N \l__siproc_h_major_tl
+\tl_new:N \l__siproc_h_temp_tl
+
+% =====================================================================
+%  Messages (written to the .log and the terminal)
+% =====================================================================
+\msg_new:nnn { siproc } { missing-image }
+  {
+    Compound~'#1':~image~not~found~('#2').~A~placeholder~box~was~
+    inserted~(image=none~or~missing=none~switches~it~off).
+  }
+\msg_new:nnn { siproc } { bad-formula }
+  { Compound~'#1':~cannot~parse~the~molecular~formula~'#2'. }
+\msg_new:nnn { siproc } { bad-ion }
+  {
+    Compound~'#1':~cannot~parse~the~ion~'#2'~
+    (examples:~M+H,~M+Na,~M-H,~[M+2H]2+,~M+).
+  }
+\msg_new:nnn { siproc } { negative }
+  { Compound~'#1':~negative~atom~count~(#2)~in~the~ion~formula. }
+\msg_new:nnn { siproc } { unknown-element }
+  {
+    Compound~'#1':~no~monoisotopic~mass~tabulated~for:#2;~
+    give~the~calculated~m/z~by~hand.
+  }
+\msg_new:nnn { siproc } { unknown-avg }
+  { Compound~'#1':~no~atomic~weight~tabulated~for:#2. }
+\msg_new:nnn { siproc } { calcd-mismatch }
+  {
+    Compound~'#1':~the~calculated~m/z~you~gave~(#2)~differs~from~the~
+    value~computed~from~the~formula~(#3).~Check~the~ion~type~or~the~value!
+  }
+\msg_new:nnn { siproc } { ppm }
+  { Compound~'#1':~found~and~calculated~m/z~differ~by~#2~ppm~(>~#3~ppm). }
+\msg_new:nnn { siproc } { ea-dev }
+  {
+    Compound~'#1':~elemental~analysis,~#2~found~#3~vs.~calcd~#4~
+    (difference~above~the~ealimit~setting).
+  }
+\msg_new:nnn { siproc } { no-base }
+  {
+    Compound~'#1':~no~limiting~reagent~yet~(give~one~reagent~in~mmol,~
+    mg~or~g,~or~set~mmol=...);~cannot~convert~'#2'.
+  }
+\msg_new:nnn { siproc } { no-volume }
+  {
+    Compound~'#1':~a~volume~was~given~for~'#2'~but~no~density~(d=)~
+    or~concentration~(c=).
+  }
+\msg_new:nnn { siproc } { no-formula }
+  {
+    Compound~'#1':~#2~needs~the~molecular~formula~
+    (formula=...~in~the~compound~options).
+  }
+\msg_new:nnn { siproc } { duplicate }
+  {
+    The~compound~number~'#1'~is~used~more~than~once,~so~a~reference~
+    to~it~will~point~to~the~last~one.
+  }
+\msg_new:nnn { siproc } { bad-value }
+  {
+    Compound~'#1':~#2~=~'#3'~is~not~a~usable~positive~number,~
+    so~it~was~ignored.
+  }
+\msg_new:nnn { siproc } { yield-high }
+  { Compound~'#1':~calculated~yield~is~#2~percent~(>~100). }
+
+\msg_new:nnn { siproc } { h-count }
+  {
+    Compound~'#1':~the~1H~integrals~add~up~to~#2~H,~but~#3~has~#4~H.~
+    (Exchangeable~protons~that~you~left~out~are~a~normal~reason~for~this.)
+  }
+\msg_new:nnn { siproc } { c-count }
+  { Compound~'#1':~#2~13C~signals~are~listed,~but~#3~has~only~#4~C. }
+\msg_new:nnn { siproc } { order }
+  {
+    Compound~'#1':~in~the~#2~NMR~data~#3~is~listed~after~#4,~so~the~
+    shifts~do~not~decrease~steadily.
+  }
+\msg_new:nnn { siproc } { nmrline }
+  {
+    Compound~'#1':~cannot~parse~this~NMR~line,~it~was~typeset~as~it~
+    stands:~'#2'.
+  }
+\bool_new:N \l__siproc_quiet_bool
+\cs_new_protected:Npn \__siproc_warn:nnnn #1#2#3#4
+  {
+    \bool_if:NF \l__siproc_quiet_bool
+      { \msg_warning:nnnnn { siproc } {#1} {#2} {#3} {#4} }
+  }
+\cs_generate_variant:Nn \__siproc_warn:nnnn { nxxx }
+\cs_new_protected:Npn \__siproc_warn:nnnnn #1#2#3#4#5
+  { \msg_warning:nnnnnn { siproc } {#1} {#2} {#3} {#4} {#5} }
+\cs_generate_variant:Nn \__siproc_warn:nnnnn { nxxxx }
+
+% =====================================================================
+%  Fixed labels and output formats
+%  (all of these can be changed with the keys mplabel, knowntext,
+%   hrmsformat, procname and heading)
+% =====================================================================
+\tl_set:Nn \l__siproc_mp_tl { mp }
+\tl_set:Nn \l__siproc_equivword_tl { equiv }
+\tl_set:Nn \l__siproc_known_tl
+  { The~spectroscopic~data~are~in~accordance~with~those~reported~
+    in~the~literature }
+
+% HRMS line: #1 = ion, #2 = ion formula, #3 = calculated, #4 = found
+\cs_new_protected:Npn \__siproc_hrms_format:nnnn #1#2#3#4
+  {
+    #1 ~ calcd ~ for ~ #2 ~ #3
+    \tl_if_blank:nF {#4} { ; ~ found ~ #4 }
+  }
+
+% Name of a general procedure (expandable: it is written to the .toc)
+\cs_new:Npn \__siproc_gp_name:n #1 { General ~ Procedure ~ #1 }
+
+% One entry of an elemental analysis: #1 = element, #2 = percentage
+\cs_new_protected:Npn \__siproc_ea_pair:nn #1#2 { #1 , ~ #2 }
+
+% The complete elemental analysis line
+\cs_new_protected:Npn \__siproc_ea_format:
+  {
+    Anal. \c_space_tl
+    \tl_if_empty:NF \l__siproc_ea_calc_tl
+      {
+        Calcd ~ for ~ \tl_use:N \l__siproc_fdisp_tl : ~
+        \tl_use:N \l__siproc_ea_calc_tl
+        \tl_if_empty:NF \l__siproc_ea_found_tl { . ~ }
+      }
+    \tl_if_empty:NF \l__siproc_ea_found_tl
+      { Found : ~ \tl_use:N \l__siproc_ea_found_tl }
+  }
+
+% Compound heading: #1 = name, #2 = number
+\cs_new_protected:Npn \__siproc_header:nn #1#2
+  { \textbf { #1 \tl_if_blank:nF {#2} { ~ (#2) } } }
+
+% =====================================================================
+%  Keys
+% =====================================================================
+\keys_define:nn { siproc }
+  {
+    data .choice: ,
+    data / lines .code:n = \bool_set_false:N \l__siproc_runin_bool ,
+    data / runin .code:n = \bool_set_true:N  \l__siproc_runin_bool ,
+    runin .meta:n = { data = runin } ,
+    runin .value_forbidden:n = true ,
+
+    databelow  .bool_set:N = \l__siproc_clear_bool ,
+    databelow  .default:n  = true ,
+    autoname   .bool_set:N = \l__siproc_itname_bool ,
+    autoname   .default:n  = true ,
+    toc        .bool_set:N = \l__siproc_toc_bool ,
+    toc        .default:n  = true ,
+    electron   .bool_set:N = \l__siproc_electron_bool ,
+    electron   .default:n  = true ,
+    showequiv  .bool_set:N = \l__siproc_showeq_bool ,
+    showequiv  .default:n  = true ,
+    parens     .bool_set:N = \l__siproc_paren_bool ,
+    parens     .default:n  = true ,
+
+    side .choice: ,
+    side / left  .code:n = \tl_set:Nn \l__siproc_side_tl { l } ,
+    side / right .code:n = \tl_set:Nn \l__siproc_side_tl { r } ,
+
+    place .choices:nn = { auto , wrap , above }
+      { \tl_set_eq:NN \l__siproc_placement_tl \l_keys_choice_tl } ,
+
+    missing .choice: ,
+    missing / box  .code:n = \bool_set_true:N  \l__siproc_placeholder_bool ,
+    missing / none .code:n = \bool_set_false:N \l__siproc_placeholder_bool ,
+
+    imagedir    .tl_set:N = \l__siproc_imgdir_tl ,
+    imagewidth  .tl_set:N = \l__siproc_imgwidth_tl ,
+    imageheight .tl_set:N = \l__siproc_imgheight_tl ,
+    bigheight   .tl_set:N = \l__siproc_bigheight_tl ,
+    minscale    .tl_set:N = \l__siproc_minscale_tl ,
+    scale       .tl_set:N = \l__siproc_scale_tl ,
+    gap         .tl_set:N = \l__siproc_gap_tl ,
+    beforeskip  .tl_set:N = \l__siproc_before_tl ,
+    cnmr        .tl_set:N = \l__siproc_cnuc_tl ,
+    ppmlimit    .tl_set:N = \l__siproc_ppm_tl ,
+    mzdigits    .tl_set:N = \l__siproc_digits_tl ,
+    labelprefix .tl_set:N = \l__siproc_labelprefix_tl ,
+    datafont    .tl_set:N = \l__siproc_datafont_tl ,
+    ion         .tl_set:N = \l__siproc_ion_tl ,
+    ionization  .tl_set:N = \l__siproc_source_tl ,
+    temp        .tl_set:N = \l__siproc_temp_tl ,
+    mplabel     .tl_set:N = \l__siproc_mp_tl ,
+    massdigits  .tl_set:N = \l__siproc_sfmass_tl ,
+    voldigits   .tl_set:N = \l__siproc_sfvol_tl ,
+    moldigits   .tl_set:N = \l__siproc_sfmmol_tl ,
+    yielddigits .tl_set:N = \l__siproc_yielddig_tl ,
+    ealimit     .tl_set:N = \l__siproc_ealimit_tl ,
+    eedigits    .tl_set:N = \l__siproc_eedig_tl ,
+    knowntext   .tl_set:N = \l__siproc_known_tl ,
+
+    heading .code:n =
+      \cs_set_protected:Npn \__siproc_header:nn ##1##2 {#1} ,
+    hrmsformat .code:n =
+      \cs_set_protected:Npn \__siproc_hrms_format:nnnn ##1##2##3##4 {#1} ,
+    procname .code:n =
+      \cs_set:Npn \__siproc_gp_name:n ##1 {#1} ,
+
+    checks      .bool_set:N = \l__siproc_checks_bool ,
+    checks      .default:n  = true ,
+
+    % keys that only make sense for a single compound
+    image   .tl_set:N = \l__siproc_img_tl ,
+    label   .tl_set:N = \l__siproc_label_tl ,
+    formula .tl_set:N = \l__siproc_cformula_tl ,
+    mmol    .code:n   =
+      {
+        \tl_set:Nn \l__siproc_tmp_tl {#1}
+        \fp_gset:Nn \g__siproc_base_fp { \l__siproc_tmp_tl }
+        \bool_gset_true:N \g__siproc_base_bool
+      } ,
+  }
+
+% options of \HRMS
+\keys_define:nn { siproc / hrms }
+  {
+    ion        .tl_set:N = \l__siproc_cur_ion_tl ,
+    ionization .tl_set:N = \l__siproc_cur_src_tl ,
+  }
+% options of \reagent
+\keys_define:nn { siproc / reagent }
+  {
+    d      .tl_set:N   = \l__siproc_r_d_tl ,
+    c      .tl_set:N   = \l__siproc_r_c_tl ,
+    M      .tl_set:N   = \l__siproc_r_mw_tl ,
+    equiv  .bool_set:N = \l__siproc_r_showeq_bool ,
+    equiv  .default:n  = true ,
+    parens .bool_set:N = \l__siproc_r_paren_bool ,
+    parens .default:n  = true ,
+  }
+% options of \yield
+\keys_define:nn { siproc / yield }
+  {
+    ratio   .tl_set:N   = \l__siproc_p_ratio_tl ,
+    formula .tl_set:N   = \l__siproc_p_formula_tl ,
+    M       .tl_set:N   = \l__siproc_r_mw_tl ,
+    parens  .bool_set:N = \l__siproc_r_paren_bool ,
+    parens  .default:n  = true ,
+  }
+% options of \HPLC
+\keys_define:nn { siproc / hplc }
+  {
+    ee       .tl_set:N = \l__siproc_h_ee_tl ,
+    areas    .tl_set:N = \l__siproc_h_area_tl ,
+    major    .tl_set:N = \l__siproc_h_major_tl ,
+    T        .tl_set:N = \l__siproc_h_temp_tl ,
+    eedigits .tl_set:N = \l__siproc_eedig_tl ,
+  }
+
+% defaults
+\keys_set:nn { siproc }
+  {
+    data        = lines ,
+    databelow   = true ,
+    autoname    = true ,
+    toc         = false ,
+    electron    = true ,
+    showequiv   = false ,
+    parens      = true ,
+    missing     = box ,
+    side        = left ,
+    place       = auto ,
+    imagedir    = images/ ,
+    imagewidth  = 0.32\linewidth ,
+    imageheight = 5.5cm ,
+    bigheight   = 0.4\textheight ,
+    minscale    = 0.75 ,
+    scale       = 1 ,
+    gap         = 1em ,
+    beforeskip  = \bigskipamount ,
+    cnmr        = 13C ,
+    ppmlimit    = 5 ,
+    mzdigits    = 4 ,
+    labelprefix = cmpd: ,
+    ion         = M+H ,
+    ionization  = ESI ,
+    temp        = 20 ,
+    massdigits  = 3 ,
+    voldigits   = 2 ,
+    moldigits   = 3 ,
+    yielddigits = 0 ,
+    ealimit     = 0.4 ,
+    eedigits    = 0 ,
+    checks      = true ,
+  }
+
+\IfFormatAtLeastTF { 2022-06-01 }
+  { \ProcessKeyOptions [ siproc ] }
+  {
+    \RequirePackage { l3keys2e }
+    \ProcessKeysOptions { siproc }
+  }
+
+\NewDocumentCommand \siprocsetup { m } { \keys_set:nn { siproc } {#1} }
+
+% =====================================================================
+%  Regular expressions
+% =====================================================================
+\regex_const:Nn \c__siproc_endperiod_regex { \s* \. \s* \Z }
+\regex_const:Nn \c__siproc_hz_regex     { (\d) \s* Hz }
+\regex_const:Nn \c__siproc_eq_regex     { \s* = \s* }
+\regex_const:Nn \c__siproc_range_regex  { (\d) \s* \-\-? \s* (\d) }
+\regex_const:Nn \c__siproc_minus_regex  { (\A|[^A-Za-z\d]) \- (\d) }
+\regex_const:Nn \c__siproc_Jsub_regex   { J \_ }
+\regex_const:Nn \c__siproc_Jcap_regex   { (\A|[^A-Za-z]) ([1-9]?) J ([A-Z]+) }
+\regex_const:Nn \c__siproc_J_regex      { (\A|[^A-Za-z\d]) ([1-9]?) J }
+\regex_const:Nn \c__siproc_Jback_regex
+  { \c{__siproc_J:n} \cB. (\d?) \cE. ([a-z]) }
+\regex_const:Nn \c__siproc_sep_regex    { (\d) , \s* (\d) }
+\regex_const:Nn \c__siproc_dec_regex    { (\d) \. (\d) }
+\regex_const:Nn \c__siproc_deut_regex   { \- d (\d+) }
+\regex_const:Nn \c__siproc_sub_regex    { ([A-Za-z\)\]]) (\d+) }
+\regex_const:Nn \c__siproc_charge_regex { ([+\-]) \Z }
+\regex_const:Nn \c__siproc_brace_regex  { \cB. (.*?) \cE. }
+\regex_const:Nn \c__siproc_nucl_regex   { (\d+) ([A-Z][a-z]?) }
+\regex_const:Nn \c__siproc_stereo_regex { \( ((?:\d*[RSEZ]'?,?)+) \) }
+\regex_const:Nn \c__siproc_loc_regex    { (\A|[^A-Za-z]) ([NOSP]) ([\-,']) }
+\regex_const:Nn \c__siproc_pre_regex
+  { (\A|[^A-Za-z]) (tert|sec|cis|trans|syn|anti|endo|exo|ipso|o|m|p|n) \- }
+\regex_const:Nn \c__siproc_hind_regex   { (\d) H ([\-,]) }
+\regex_const:Nn \c__siproc_number_regex { \A \d* \.? \d+ \Z }
+\regex_const:Nn \c__siproc_formula_regex { \A (?:[A-Z][a-z]?\d*)+ \Z }
+\regex_const:Nn \c__siproc_element_regex { ([A-Z][a-z]?) (\d*) }
+\regex_const:Nn \c__siproc_ion_regex
+  { \A (\[?) M ((?:[+\-]\d*[A-Z][A-Za-z\d]*)*) (\]?) (\d*) ([+\-]?) (.*) \Z }
+\regex_const:Nn \c__siproc_adduct_regex { ([+\-]) (\d*) ([A-Z][A-Za-z\d]*) }
+\regex_const:Nn \c__siproc_amtnum_regex { (\d+(?:[.,]\d+)?) }
+\regex_const:Nn \c__siproc_ea_regex
+  { ([A-Z][a-z]?) [\s,:=]* (\d+(?:[.,]\d+)?) }
+
+% =====================================================================
+%  Formatting helpers
+% =====================================================================
+% Chemical formula / solvent: CDCl3 -> CDCl_3, DMSO-d6 -> DMSO-{\it d}_6
+\cs_new_protected:Npn \__siproc_chem:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:NnN \c__siproc_deut_regex
+      { - \c{textit} \cB\{ d \cE\} \c{textsubscript} \cB\{ \1 \cE\} } #2
+    \regex_replace_all:NnN \c__siproc_sub_regex
+      { \1 \c{textsubscript} \cB\{ \2 \cE\} } #2
+    \regex_replace_all:NnN \c__siproc_charge_regex
+      { \c{textsuperscript} \cB\{ \1 \cE\} } #2
+  }
+\cs_generate_variant:Nn \__siproc_chem:nN { V }
+
+% Formulas in running text: \chem{CH2Cl2}, \chem{Na2SO4}, \chem{DMSO-d6}
+\tl_new:N \l__siproc_chem_tl
+\NewDocumentCommand \chem { m }
+  {
+    \__siproc_chem:nN {#1} \l__siproc_chem_tl
+    \tl_use:N \l__siproc_chem_tl
+  }
+
+% Numbers: range -> en dash, sign -> minus, (decimal comma)
+\cs_new_protected:Npn \__siproc_num:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:NnN \c__siproc_range_regex { \1 \c{textendash} \2 } #2
+    \regex_replace_all:NnN \c__siproc_minus_regex { \1 \c{textminus} \2 } #2
+  }
+\cs_generate_variant:Nn \__siproc_num:nN { V }
+
+% NMR peak list
+\cs_new_protected:Npn \__siproc_data:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:NnN \c__siproc_endperiod_regex { } #2
+    \regex_replace_all:NnN \c__siproc_hz_regex { \1 \c{nobreakspace} Hz } #2
+    \regex_replace_all:NnN \c__siproc_eq_regex
+      { \c{nobreakspace} = \c{nobreakspace} } #2
+    \regex_replace_all:NnN \c__siproc_range_regex { \1 \c{textendash} \2 } #2
+    \regex_replace_all:NnN \c__siproc_minus_regex { \1 \c{textminus} \2 } #2
+    \regex_replace_all:NnN \c__siproc_Jsub_regex { J \c{textsubscript} } #2
+    \regex_replace_all:NnN \c__siproc_Jcap_regex
+      { \1 \2 J \c{textsubscript} \cB\{ \3 \cE\} } #2
+    \regex_replace_all:NnN \c__siproc_J_regex
+      { \1 \c{__siproc_J:n} \cB\{ \2 \cE\} } #2
+    \regex_replace_all:NnN \c__siproc_Jback_regex { \1 J \2 } #2
+  }
+
+\cs_new_protected:Npn \__siproc_J:n #1
+  { \tl_if_blank:nF {#1} { \textsuperscript {#1} } \siprocJ }
+\cs_new_protected:Npn \siprocJ { \textit { J } }
+
+% Nucleus: 13C{1H} -> ^{13}C{^{1}H}
+\cs_new_protected:Npn \__siproc_nucleus:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:NnN \c__siproc_brace_regex
+      { \c{textbraceleft} \1 \c{textbraceright} } #2
+    \regex_replace_all:NnN \c__siproc_nucl_regex
+      { \c{textsuperscript} \cB\{ \1 \cE\} \2 } #2
+  }
+
+% Compound name: N-, O-, S-, P-, tert-, sec-, n-, o-, m-, p-, 1H-, (E), (1R,2S)
+\cs_new_protected:Npn \__siproc_name:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:NnN \c__siproc_stereo_regex
+      { ( \c{siprocstereo} \cB\{ \1 \cE\} ) } #2
+    % twice, because neighbouring locants (N,N-) overlap
+    \regex_replace_all:NnN \c__siproc_loc_regex
+      { \1 \c{textit} \cB\{ \2 \cE\} \3 } #2
+    \regex_replace_all:NnN \c__siproc_loc_regex
+      { \1 \c{textit} \cB\{ \2 \cE\} \3 } #2
+    \regex_replace_all:NnN \c__siproc_pre_regex
+      { \1 \c{textit} \cB\{ \2 \cE\} - } #2
+    \regex_replace_all:NnN \c__siproc_hind_regex
+      { \1 \c{textit} \cB\{ H \cE\} \2 } #2
+  }
+% Compound name with automatic italics in running text: \cname{tert-butyl ...}
+\tl_new:N \l__siproc_cname_tl
+\NewDocumentCommand \cname { m }
+  {
+    \__siproc_name:nN {#1} \l__siproc_cname_tl
+    \tl_use:N \l__siproc_cname_tl
+  }
+\NewDocumentCommand \siprocstereo { m }
+  {
+    \tl_set:Nn \l__siproc_it_tl {#1}
+    \regex_replace_all:nnN { ([A-Z]) } { \c{textit} \cB\{ \1 \cE\} } \l__siproc_it_tl
+    \tl_use:N \l__siproc_it_tl
+  }
+
+% In hyperref bookmarks the italic letters become plain text
+\AtBeginDocument
+  {
+    \cs_if_exist:NT \pdfstringdefDisableCommands
+      {
+        \pdfstringdefDisableCommands
+          {
+            \cs_set_eq:NN \siprocstereo \use:n
+            \cs_set_eq:NN \chem \use:n
+            \cs_set_eq:NN \cname \use:n
+          }
+      }
+  }
+
+% Round to a fixed number of decimals, keeping trailing zeros:
+% 276.002 -> 276.0020
+\cs_new_protected:Npn \__siproc_fixed:nnN #1#2#3
+  {
+    \fp_compare:nTF { abs ( #1 ) < inf }
+      { \__siproc_fixed_aux:nnN {#1} {#2} #3 }
+      { \tl_set:Nn #3 { ? } }
+  }
+\cs_new_protected:Npn \__siproc_fixed_aux:nnN #1#2#3
+  {
+    \int_compare:nNnTF {#2} > { 0 }
+      {
+        \tl_set:Nx #3 { \fp_eval:n { round ( #1 , #2 ) } }
+        \seq_set_split:NnV \l__siproc_tmp_seq { . } #3
+        \tl_set:Nx \l__siproc_fa_tl { \seq_item:Nn \l__siproc_tmp_seq { 1 } }
+        \tl_set:Nx \l__siproc_fb_tl { \seq_item:Nn \l__siproc_tmp_seq { 2 } }
+        \int_while_do:nNnn { \tl_count:N \l__siproc_fb_tl } < {#2}
+          { \tl_put_right:Nn \l__siproc_fb_tl { 0 } }
+        \tl_set:Nx #3 { \l__siproc_fa_tl . \l__siproc_fb_tl }
+      }
+      { \tl_set:Nx #3 { \fp_eval:n { round ( #1 , #2 ) } } }
+  }
+
+% Round to significant figures: 0.85103 (3) -> 0.851, 201.02 (3) -> 201
+\cs_new:Npn \__siproc_log_floor:n #1
+  { \fp_eval:n { floor ( ln ( abs ( #1 ) ) / ln ( 10 ) + 1e-9 ) } }
+\cs_new_protected:Npn \__siproc_sig:nnN #1#2#3
+  {
+    \fp_set:Nn \l__siproc_sv_fp {#1}
+    \fp_compare:nF { abs ( \l__siproc_sv_fp ) < inf }
+      { \fp_zero:N \l__siproc_sv_fp }
+    \fp_compare:nNnTF { \l__siproc_sv_fp } = { 0 }
+      { \tl_set:Nn #3 { 0 } }
+      {
+        \int_set:Nn \l__siproc_d_int
+          { #2 - 1 - \__siproc_log_floor:n { \l__siproc_sv_fp } }
+        % 99.96 -> 100.0 would show one figure too many
+        \fp_set:Nn \l__siproc_r_fp
+          { round ( \l__siproc_sv_fp , \l__siproc_d_int ) }
+        \int_compare:nNnT
+          { \__siproc_log_floor:n { \l__siproc_r_fp } }
+          > { \__siproc_log_floor:n { \l__siproc_sv_fp } }
+          { \int_decr:N \l__siproc_d_int }
+        \__siproc_fixed:nnN { \l__siproc_sv_fp }
+          { \int_use:N \l__siproc_d_int } #3
+      }
+  }
+
+% A key value has to be a positive, finite number; anything else is
+% dropped with a warning, so that no division by zero can happen.
+\cs_new_protected:Npn \__siproc_check_pos:Nn #1#2
+  {
+    \tl_if_blank:VF #1
+      {
+        \tl_replace_all:Nnn #1 { , } { . }
+        \regex_match:NVTF \c__siproc_number_regex #1
+          { \fp_compare:nF { 0 < #1 < inf } { \__siproc_bad_value:Nn #1 {#2} } }
+          { \__siproc_bad_value:Nn #1 {#2} }
+      }
+  }
+\cs_new_protected:Npn \__siproc_bad_value:Nn #1#2
+  {
+    \__siproc_warn:nxxxx { bad-value }
+      { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#2} }
+      { \tl_to_str:N #1 } { }
+    \tl_clear:N #1
+  }
+
+\prg_new_protected_conditional:Npnn \__siproc_if_number:n #1 { T, F, TF }
+  {
+    \regex_match:NnTF \c__siproc_number_regex {#1}
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \__siproc_if_number:nT  { V }
+\cs_generate_variant:Nn \__siproc_if_number:nTF { V }
+
+% =====================================================================
+%  Data lines (full stop, semicolon, new line, start below the image)
+% =====================================================================
+\cs_new_protected:Npn \__siproc_item_begin:
+  {
+    \bool_if:NTF \l__siproc_inside_bool
+      {
+        \bool_if:NTF \g__siproc_items_bool
+          {
+            \unskip
+            \bool_lazy_and:nnTF { \l__siproc_runin_bool } { \bool_not_p:n { \l__siproc_sentence_bool } }
+              { ; ~ }
+              { \bool_if:NTF \l__siproc_runin_bool { . ~ } { . \par \noindent } }
+          }
+          {
+            \par
+            \bool_lazy_and:nnT { \l__siproc_clear_bool } { \l__siproc_wrap_bool }
+              { \wrapstuffclear }
+            \l__siproc_datafont_tl
+            \noindent
+            \bool_gset_true:N \g__siproc_items_bool
+          }
+      }
+      { \par \noindent }
+  }
+\cs_new_protected:Npn \__siproc_item_end:
+  { \bool_if:NF \l__siproc_inside_bool { \unskip . \par } }
+% The whole body of every data command goes in here: the previous
+% paragraph is closed (and the new line started below the image) BEFORE
+% anything is computed, otherwise the paragraph group of wrapstuff would
+% discard the variables set in the meantime.
+\cs_new_protected:Npn \__siproc_item:n #1
+  { \__siproc_item_begin: #1 \__siproc_item_end: }
+
+% =====================================================================
+%  Structure image (file or placeholder)
+% =====================================================================
+% The extensions searched come from the current graphicx driver
+% (pdflatex: .pdf, .png, .jpg ...; classic latex + dvips: .eps, .ps)
+\cs_new_protected:Npn \__siproc_find:n #1
+  {
+    \tl_clear:N \l__siproc_file_tl
+    \clist_map_inline:Nn \Gin@extensions
+      {
+        \file_if_exist:nT { #1 ##1 }
+          {
+            \tl_set:Nn \l__siproc_file_tl { #1 ##1 }
+            \clist_map_break:
+          }
+      }
+    \tl_if_empty:NT \l__siproc_file_tl
+      { \file_if_exist:nT {#1} { \tl_set:Nn \l__siproc_file_tl {#1} } }
+  }
+\cs_generate_variant:Nn \__siproc_find:n { x , V }
+
+% Scale factor (<= 1) that makes the image box fit into #1 x #2
+\cs_new_protected:Npn \__siproc_fit_factor:nnN #1#2#3
+  {
+    \dim_set:Nn \l__siproc_w_dim {#1}
+    \dim_set:Nn \l__siproc_h_dim {#2}
+    \fp_set:Nn #3 { 1 }
+    \dim_compare:nNnT { \box_wd:N \l__siproc_img_box } > { \l__siproc_w_dim }
+      { \fp_set:Nn #3 { \l__siproc_w_dim / \box_wd:N \l__siproc_img_box } }
+    \dim_compare:nNnT
+      { \box_ht:N \l__siproc_img_box + \box_dp:N \l__siproc_img_box }
+      > { \l__siproc_h_dim }
+      {
+        \fp_set:Nn #3
+          {
+            min ( #3 , \l__siproc_h_dim /
+              ( \box_ht:N \l__siproc_img_box + \box_dp:N \l__siproc_img_box ) )
+          }
+      }
+  }
+
+% Decide between wrapping and "centred above", scale, move depth into height
+\cs_new_protected:Npn \__siproc_place_box:
+  {
+    \__siproc_fit_factor:nnN
+      { \l__siproc_imgwidth_tl } { \l__siproc_imgheight_tl } \l__siproc_f_fp
+    \str_case:VnF \l__siproc_placement_tl
+      {
+        { wrap }  { \bool_set_true:N  \l__siproc_wrap_bool }
+        { above } { \bool_set_false:N \l__siproc_wrap_bool }
+      }
+      {
+        \fp_compare:nNnTF { \l__siproc_f_fp } < { \l__siproc_minscale_tl }
+          { \bool_set_false:N \l__siproc_wrap_bool }
+          { \bool_set_true:N  \l__siproc_wrap_bool }
+      }
+    \bool_if:NF \l__siproc_wrap_bool
+      {
+        \__siproc_fit_factor:nnN
+          { \linewidth } { \l__siproc_bigheight_tl } \l__siproc_f_fp
+      }
+    \fp_compare:nNnT { \l__siproc_f_fp } < { 1 }
+      {
+        \box_scale:Nnn \l__siproc_img_box
+          { \l__siproc_f_fp } { \l__siproc_f_fp }
+      }
+    \hbox_set:Nn \l__siproc_tmp_box
+      {
+        \box_move_up:nn { \box_dp:N \l__siproc_img_box }
+          { \box_use:N \l__siproc_img_box }
+      }
+    \box_set_eq:NN \l__siproc_img_box \l__siproc_tmp_box
+  }
+\cs_generate_variant:Nn \str_case:nnF { V }
+
+\cs_new_protected:Npn \__siproc_missing:n #1
+  {
+    \__siproc_warn:nxxx { missing-image }
+      { \tl_to_str:N \l__siproc_number_tl }
+      { \tl_to_str:N \l__siproc_imgdir_tl \tl_to_str:n {#1} } { }
+    \dim_set:Nn \l__siproc_w_dim
+      { \dim_min:nn { \l__siproc_imgwidth_tl } { 4cm } }
+    \hbox_set:Nn \l__siproc_img_box
+      {
+        \fbox
+          {
+            \parbox [ c ] [ 2cm ] [ c ]
+              { \dim_eval:n { \l__siproc_w_dim - 2\fboxsep - 2\fboxrule } }
+              {
+                \centering \footnotesize \sffamily
+                image~missing \\
+                \texttt { \tl_to_str:N \l__siproc_imgdir_tl \tl_to_str:n {#1} }
+              }
+          }
+      }
+    \bool_set_true:N \l__siproc_hasimg_bool
+    \bool_set_true:N \l__siproc_wrap_bool
+  }
+\cs_generate_variant:Nn \__siproc_missing:n { V }
+
+\cs_new_protected:Npn \__siproc_include:
+  {
+    \hbox_set:Nn \l__siproc_img_box
+      {
+        \use:x
+          {
+            \exp_not:N \includegraphics
+              [ scale = \l__siproc_scale_tl ] { \l__siproc_file_tl }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_prepare_image:n #1
+  {
+    \bool_set_false:N \l__siproc_hasimg_bool
+    \bool_set_false:N \l__siproc_wrap_bool
+    \str_if_eq:VnF \l__siproc_img_tl { none }
+      {
+        \tl_clear:N \l__siproc_file_tl
+        \tl_if_blank:VTF \l__siproc_img_tl
+          {
+            \tl_if_blank:nF {#1}
+              { \__siproc_find:x { \l__siproc_imgdir_tl \tl_to_str:n {#1} } }
+          }
+          {
+            \__siproc_find:V \l__siproc_img_tl
+            \tl_if_empty:NT \l__siproc_file_tl
+              { \__siproc_find:x { \l__siproc_imgdir_tl \l__siproc_img_tl } }
+          }
+        \tl_if_empty:NTF \l__siproc_file_tl
+          {
+            \bool_if:NT \l__siproc_placeholder_bool
+              {
+                \tl_if_blank:VTF \l__siproc_img_tl
+                  { \__siproc_missing:n {#1} }
+                  { \__siproc_missing:V \l__siproc_img_tl }
+              }
+          }
+          {
+            \__siproc_include:
+            \__siproc_place_box:
+            \bool_set_true:N \l__siproc_hasimg_bool
+          }
+      }
+  }
+
+% Image placement after the heading: wrapped (left/right) or centred above
+\cs_new_protected:Npn \__siproc_put_image:
+  {
+    \bool_if:NT \l__siproc_hasimg_bool
+      {
+        \bool_if:NTF \l__siproc_wrap_bool
+          {
+            \str_if_eq:VnTF \l__siproc_side_tl { r }
+              { \wrapstuffset { r , leftsep = \l__siproc_gap_tl , rightsep = 0pt } }
+              { \wrapstuffset { l , leftsep = 0pt , rightsep = \l__siproc_gap_tl } }
+            \begin{wrapstuff} [ width = \box_wd:N \l__siproc_img_box ]
+              \box_use:N \l__siproc_img_box
+            \end{wrapstuff}
+          }
+          {
+            \par
+            \hbox_to_wd:nn { \linewidth } { \hfil \box_use:N \l__siproc_img_box \hfil }
+            \nobreak
+            \vspace { 0.5\baselineskip }
+            \nobreak
+          }
+      }
+  }
+
+% =====================================================================
+%  Label and table of contents (shared by compound and procedure)
+% =====================================================================
+\cs_new_protected:Npn \__siproc_label_toc:nnn #1#2#3
+  {
+    % #1 = label (string), #2 = \@currentlabel, #3 = toc entry
+    \tl_if_blank:nF {#1}
+      {
+        \cs_set:Npn \@currentlabel {#2}
+        \label {#1}
+      }
+    \bool_if:NT \l__siproc_toc_bool
+      { \addcontentsline { toc } { subsection } {#3} }
+  }
+\cs_generate_variant:Nn \__siproc_label_toc:nnn { VnV , xnV }
+
+% =====================================================================
+%  The compound environment
+% =====================================================================
+\NewDocumentEnvironment { compound } { O { } m m }
+  { \__siproc_begin:nnn {#1} {#2} {#3} }
+  { \__siproc_end: }
+
+\cs_new_protected:Npn \__siproc_begin:nnn #1#2#3
+  {
+    \par
+    \tl_clear:N \l__siproc_img_tl
+    \tl_clear:N \l__siproc_label_tl
+    \tl_clear:N \l__siproc_cformula_tl
+    \bool_gset_false:N \g__siproc_base_bool
+    \fp_gzero:N \g__siproc_base_fp
+    \tl_set:Nn \l__siproc_number_tl {#2}
+    \keys_set:nn { siproc } {#1}
+    \bool_set_true:N \l__siproc_inside_bool
+    \bool_gset_false:N \g__siproc_items_bool
+    \__siproc_prepare_image:n {#2}
+    \bool_if:NTF \l__siproc_itname_bool
+      { \__siproc_name:nN {#3} \l__siproc_name_tl }
+      { \tl_set:Nn \l__siproc_name_tl {#3} }
+    % remember the number, so that a repeated one can be reported
+    \tl_if_blank:nF {#2}
+      {
+        \seq_if_in:NnTF \g__siproc_cmpd_seq {#2}
+          { \__siproc_warn:nxxx { duplicate } { \tl_to_str:n {#2} } { } { } }
+          { \seq_gput_right:Nn \g__siproc_cmpd_seq {#2} }
+      }
+    % keep heading, image and the start of the procedure together
+    \addvspace { \l__siproc_before_tl }
+    \bool_if:NTF \l__siproc_hasimg_bool
+      {
+        \needspace
+          {
+            \dim_eval:n
+              { \box_ht:N \l__siproc_img_box + \box_dp:N \l__siproc_img_box
+                + 3.5 \baselineskip }
+          }
+      }
+      { \needspace { 4 \baselineskip } }
+    % heading + label + toc
+    \tl_if_blank:VT \l__siproc_label_tl
+      {
+        \tl_if_blank:nF {#2}
+          {
+            \tl_set:Nx \l__siproc_label_tl
+              { \l__siproc_labelprefix_tl \tl_to_str:n {#2} }
+          }
+      }
+    \tl_if_blank:nTF {#2}
+      { \tl_set_eq:NN \l__siproc_toc_tl \l__siproc_name_tl }
+      {
+        \tl_set:Nn \l__siproc_toc_tl { \protect \numberline { \textbf {#2} } }
+        \tl_put_right:NV \l__siproc_toc_tl \l__siproc_name_tl
+      }
+    \group_begin:
+      \raggedright
+      \noindent
+      \cs_if_exist_use:N \phantomsection
+      \__siproc_label_toc:VnV \l__siproc_label_tl {#2} \l__siproc_toc_tl
+      \exp_args:NV \__siproc_header:nn \l__siproc_name_tl {#2}
+      \par
+    \group_end:
+    \nobreak
+    \vspace { 0.25\baselineskip }
+    \nobreak
+    \__siproc_put_image:
+    \noindent
+    \ignorespaces
+  }
+
+\cs_new_protected:Npn \__siproc_end:
+  {
+    \bool_if:NT \g__siproc_items_bool { \unskip . }
+    \par
+    \bool_if:NT \l__siproc_wrap_bool { \wrapstuffclear }
+    \bool_gset_false:N \g__siproc_items_bool
+  }
+
+% Reference to a compound in the text: \cmpd{3a}
+\NewDocumentCommand \cmpd { m }
+  {
+    \cs_if_exist:cTF { r@ \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
+      {
+        \cs_if_exist:NTF \hyperref
+          {
+            \hyperref [ \l__siproc_labelprefix_tl \tl_to_str:n {#1} ]
+              { \textbf {#1} }
+          }
+          { \textbf {#1} }
+      }
+      { \textbf {#1} }
+  }
+
+% =====================================================================
+%  General procedures: \begin{procedure}[kep=..]{A}{title}, \procref{A}
+% =====================================================================
+\NewDocumentEnvironment { procedure } { O { } m m }
+  {
+    \par
+    \tl_clear:N \l__siproc_img_tl
+    \tl_set:Nn \l__siproc_number_tl {#2}
+    \keys_set:nn { siproc } {#1}
+    \bool_set_false:N \l__siproc_inside_bool
+    \bool_set_false:N \l__siproc_wrap_bool
+    \addvspace { \l__siproc_before_tl }
+    \needspace { 4 \baselineskip }
+    \tl_set:Nn \l__siproc_toc_tl { \__siproc_gp_name:n {#2} }
+    \tl_if_blank:nF {#3} { \tl_put_right:Nn \l__siproc_toc_tl { : ~ #3 } }
+    \group_begin:
+      \raggedright
+      \noindent
+      \cs_if_exist_use:N \phantomsection
+      \__siproc_label_toc:xnV { proc: \tl_to_str:n {#2} } {#2}
+        \l__siproc_toc_tl
+      \textbf { \__siproc_gp_name:n {#2} \tl_if_blank:nF {#3} { : ~ #3 } }
+      \par
+    \group_end:
+    \nobreak
+    \vspace { 0.25\baselineskip }
+    \nobreak
+    % optional reaction scheme, centred above the text
+    \tl_if_blank:VF \l__siproc_img_tl
+      {
+        \__siproc_find:V \l__siproc_img_tl
+        \tl_if_empty:NT \l__siproc_file_tl
+          { \__siproc_find:x { \l__siproc_imgdir_tl \l__siproc_img_tl } }
+        \tl_if_empty:NTF \l__siproc_file_tl
+          {
+            \__siproc_warn:nxxx { missing-image }
+              { \tl_to_str:n {#2} } { \tl_to_str:N \l__siproc_img_tl } { }
+          }
+          {
+            \__siproc_include:
+            \__siproc_fit_factor:nnN
+              { \linewidth } { \l__siproc_bigheight_tl } \l__siproc_f_fp
+            \fp_compare:nNnT { \l__siproc_f_fp } < { 1 }
+              { \box_scale:Nnn \l__siproc_img_box { \l__siproc_f_fp } { \l__siproc_f_fp } }
+            \par
+            \hbox_to_wd:nn { \linewidth } { \hfil \box_use:N \l__siproc_img_box \hfil }
+            \nobreak \vspace { 0.5\baselineskip } \nobreak
+          }
+      }
+    \noindent
+    \ignorespaces
+  }
+  { \par }
+
+\NewDocumentCommand \procref { m }
+  {
+    \cs_if_exist:cTF { r@ proc: \tl_to_str:n {#1} }
+      {
+        \cs_if_exist:NTF \hyperref
+          { \hyperref [ proc: \tl_to_str:n {#1} ] { \__siproc_gp_name:n {#1} } }
+          { \__siproc_gp_name:n {#1} }
+      }
+      { \__siproc_gp_name:n {#1} }
+  }
+
+% =====================================================================
+%  NMR
+% =====================================================================
+\cs_new_protected:Npn \__siproc_nmr:nnnnn #1#2#3#4#5
+  {
+    % #1 nucleus, #2 MHz, #3 solvent, #4 extra, #5 peak list
+    \__siproc_item:n
+      {
+        \__siproc_nucleus:nN {#1} \l__siproc_nuc_tl
+        \__siproc_base_nucleus:nN {#1} \l__siproc_base_nuc_tl
+        \seq_clear:N \l__siproc_parts_seq
+        \tl_if_blank:nF {#2}
+          {
+            \__siproc_num:nN {#2} \l__siproc_tmp_tl
+            \tl_put_right:Nn \l__siproc_tmp_tl { \nobreakspace MHz }
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_tmp_tl
+          }
+        \tl_if_blank:nF {#3}
+          {
+            \__siproc_chem:nN {#3} \l__siproc_tmp_tl
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_tmp_tl
+          }
+        \tl_if_blank:nF {#4}
+          {
+            \__siproc_num:nN {#4} \l__siproc_tmp_tl
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_tmp_tl
+          }
+        \__siproc_data:nN {#5} \l__siproc_data_tl
+        \tl_use:N \l__siproc_nuc_tl \nobreakspace NMR
+        \seq_if_empty:NF \l__siproc_parts_seq
+          { ~ ( \seq_use:Nn \l__siproc_parts_seq { , ~ } ) }
+        \c_space_tl $ \delta $ \nobreakspace
+        \tl_use:N \l__siproc_data_tl
+        \__siproc_check:nn {#1} {#5}
+      }
+  }
+\cs_generate_variant:Nn \__siproc_nmr:nnnnn { V , VVVVV }
+
+\NewDocumentCommand \NMR  { O { } m m m m }
+  { \__siproc_nmr:nnnnn {#2} {#3} {#4} {#1} {#5} }
+\NewDocumentCommand \HNMR { O { } m m m }
+  { \__siproc_nmr:nnnnn { 1H }  {#2} {#3} {#1} {#4} }
+\NewDocumentCommand \CNMR { O { } m m m }
+  { \__siproc_nmr:Vnnnn \l__siproc_cnuc_tl {#2} {#3} {#1} {#4} }
+\NewDocumentCommand \FNMR { O { } m m m }
+  { \__siproc_nmr:nnnnn { 19F } {#2} {#3} {#1} {#4} }
+\NewDocumentCommand \PNMR { O { } m m m }
+  { \__siproc_nmr:nnnnn { 31P } {#2} {#3} {#1} {#4} }
+
+% =====================================================================
+%  Other data lines
+% =====================================================================
+\NewDocumentCommand \Rf { m m }
+  {
+    \__siproc_item:n
+      {
+        \__siproc_num:nN {#1} \l__siproc_va_tl
+        \textit { R } \textsubscript { f } \nobreakspace = \nobreakspace
+        \tl_use:N \l__siproc_va_tl
+        \tl_if_blank:nF {#2} { ~ (#2) }
+      }
+  }
+
+\NewDocumentCommand \MP { o m }
+  {
+    \__siproc_item:n
+      {
+        \__siproc_num:nN {#2} \l__siproc_va_tl
+        \IfValueT {#1} { \__siproc_num:nN {#1} \l__siproc_vb_tl }
+        \l__siproc_mp_tl \nobreakspace \tl_use:N \l__siproc_va_tl
+        \nobreakspace \textdegree C
+        \IfValueT {#1} { ~ ( \tl_use:N \l__siproc_vb_tl ) }
+      }
+  }
+
+\NewDocumentCommand \IR { o m }
+  {
+    \__siproc_item:n
+      {
+        \__siproc_num:nN {#2} \l__siproc_va_tl
+        IR \IfValueT {#1} { ~ (#1) } ~ $ \tilde { \nu } $ \nobreakspace = \nobreakspace
+        \tl_use:N \l__siproc_va_tl \nobreakspace
+        cm \textsuperscript { \textminus 1 }
+      }
+  }
+
+\NewDocumentCommand \alphaD { O { \l__siproc_temp_tl } m m m }
+  {
+    \__siproc_item:n
+      {
+        \__siproc_num:nN {#2} \l__siproc_va_tl
+        \__siproc_num:nN {#3} \l__siproc_vb_tl
+        \__siproc_chem:nN {#4} \l__siproc_vc_tl
+        $ [ \alpha ] \sp { #1 } \sb { \mathrm { D } } $ \nobreakspace = \nobreakspace
+        \tl_use:N \l__siproc_va_tl \c_space_tl
+        ( \textit { c } \nobreakspace \tl_use:N \l__siproc_vb_tl , ~
+          \tl_use:N \l__siproc_vc_tl )
+      }
+  }
+
+% Known compound: \known or \known[\cite{key}]
+\NewDocumentCommand \known { o }
+  {
+    \bool_set_true:N \l__siproc_sentence_bool
+    \__siproc_item:n { \tl_use:N \l__siproc_known_tl \IfValueT {#1} {#1} }
+    \bool_set_false:N \l__siproc_sentence_bool
+  }
+
+\NewDocumentCommand \dataline { m } { \__siproc_item:n {#1} }
+
+% =====================================================================
+%  Chiral HPLC: \HPLC[opts]{column}{eluent}{flow}{nm}{tR1}{tR2}
+% =====================================================================
+\NewDocumentCommand \HPLC { O { } m m m m m m }
+  {
+    \__siproc_item:n
+      {
+        \tl_clear:N \l__siproc_h_ee_tl
+        \tl_clear:N \l__siproc_h_area_tl
+        \tl_clear:N \l__siproc_h_temp_tl
+        \tl_set:Nn \l__siproc_h_major_tl { 2 }
+        \keys_set:nn { siproc / hplc } {#1}
+        % ee and the major peak from the areas
+        \tl_if_blank:VF \l__siproc_h_area_tl
+          {
+            \seq_set_split:NnV \l__siproc_tmp_seq { , } \l__siproc_h_area_tl
+            \tl_set:Nx \l__siproc_va_tl { \seq_item:Nn \l__siproc_tmp_seq { 1 } }
+            \tl_set:Nx \l__siproc_vb_tl { \seq_item:Nn \l__siproc_tmp_seq { 2 } }
+            \__siproc_check_pos:Nn \l__siproc_va_tl { areas }
+            \__siproc_check_pos:Nn \l__siproc_vb_tl { areas }
+            \bool_lazy_and:nnTF
+              { \bool_not_p:n { \tl_if_blank_p:V \l__siproc_va_tl } }
+              { \bool_not_p:n { \tl_if_blank_p:V \l__siproc_vb_tl } }
+              {
+                \__siproc_fixed:nnN
+                  {
+                    abs ( \l__siproc_va_tl - \l__siproc_vb_tl )
+                    / ( \l__siproc_va_tl + \l__siproc_vb_tl ) * 100
+                  }
+                  { \l__siproc_eedig_tl } \l__siproc_h_ee_tl
+                \fp_compare:nNnTF { \l__siproc_va_tl } > { \l__siproc_vb_tl }
+                  { \tl_set:Nn \l__siproc_h_major_tl { 1 } }
+                  { \tl_set:Nn \l__siproc_h_major_tl { 2 } }
+              }
+              { }
+          }
+        \seq_clear:N \l__siproc_parts_seq
+        \tl_if_blank:nF {#2} { \seq_put_right:Nn \l__siproc_parts_seq {#2} }
+        \tl_if_blank:nF {#3} { \seq_put_right:Nn \l__siproc_parts_seq {#3} }
+        \tl_if_blank:nF {#4}
+          {
+            \__siproc_num:nN {#4} \l__siproc_tmp_tl
+            \tl_put_right:Nn \l__siproc_tmp_tl { \nobreakspace mL/min }
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_tmp_tl
+          }
+        \tl_if_blank:nF {#5}
+          { \seq_put_right:Nn \l__siproc_parts_seq { #5 \nobreakspace nm } }
+        \tl_if_blank:VF \l__siproc_h_temp_tl
+          {
+            \tl_set:Nx \l__siproc_tmp_tl
+              { \exp_not:V \l__siproc_h_temp_tl \exp_not:N \nobreakspace
+                \exp_not:N \textdegree C }
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_tmp_tl
+          }
+        \__siproc_num:nN {#6} \l__siproc_vc_tl
+        \__siproc_num:nN {#7} \l__siproc_vd_tl
+        HPLC
+        \seq_if_empty:NF \l__siproc_parts_seq
+          { ~ ( \seq_use:Nn \l__siproc_parts_seq { , ~ } ) }
+        : ~ \textit { t } \textsubscript { R } \nobreakspace = \nobreakspace
+        \tl_use:N \l__siproc_vc_tl \nobreakspace min
+        \tl_if_blank:nF {#7}
+          {
+            \c_space_tl ( \str_if_eq:VnTF \l__siproc_h_major_tl { 1 } { major } { minor } ) , ~
+            \tl_use:N \l__siproc_vd_tl \nobreakspace min ~
+            ( \str_if_eq:VnTF \l__siproc_h_major_tl { 1 } { minor } { major } )
+          }
+        \tl_if_blank:VF \l__siproc_h_ee_tl
+          {
+            \__siproc_num:VN \l__siproc_h_ee_tl \l__siproc_tmp_tl
+            ; ~ \tl_use:N \l__siproc_tmp_tl \% ~ ee
+          }
+      }
+  }
+
+% =====================================================================
+%  Molecular formulas: parsing and Hill order
+% =====================================================================
+\cs_new_protected:Npn \__siproc_add:nn #1#2
+  {
+    \seq_if_in:NnF \l__siproc_el_seq {#1}
+      { \seq_put_right:Nn \l__siproc_el_seq {#1} }
+    \prop_get:NnNF \l__siproc_count_prop {#1} \l__siproc_n_tl
+      { \tl_set:Nn \l__siproc_n_tl { 0 } }
+    \prop_put:Nnx \l__siproc_count_prop {#1}
+      {
+        \int_eval:n
+          { \l__siproc_n_tl + \l__siproc_mult_int * ( \tl_if_blank:nTF {#2} { 1 } {#2} ) }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_parse_formula:nn #1#2
+  {
+    \regex_match:NnTF \c__siproc_formula_regex {#1}
+      {
+        \int_set:Nn \l__siproc_mult_int {#2}
+        \tl_set:Nn \l__siproc_ftmp_tl {#1}
+        \regex_replace_all:NnN \c__siproc_element_regex
+          { \c{__siproc_add:nn} \cB\{ \1 \cE\} \cB\{ \2 \cE\} } \l__siproc_ftmp_tl
+        \tl_use:N \l__siproc_ftmp_tl
+      }
+      {
+        \bool_if:NT \l__siproc_fok_bool
+          {
+            \__siproc_warn:nxxx { bad-formula }
+              { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#1} } { }
+          }
+        \bool_set_false:N \l__siproc_fok_bool
+      }
+  }
+\cs_generate_variant:Nn \__siproc_parse_formula:nn { V }
+
+% Fresh parse of a neutral formula into \l__siproc_count_prop
+\cs_new_protected:Npn \__siproc_load_formula:n #1
+  {
+    \prop_clear:N \l__siproc_count_prop
+    \seq_clear:N \l__siproc_el_seq
+    \bool_set_true:N \l__siproc_fok_bool
+    \tl_set:Nn \l__siproc_formula_tl {#1}
+    \tl_remove_all:Nn \l__siproc_formula_tl { ~ }
+    \__siproc_parse_formula:Vn \l__siproc_formula_tl { 1 }
+  }
+\cs_generate_variant:Nn \__siproc_load_formula:n { V }
+
+% Hill order: C, H, then alphabetical
+\cs_new_protected:Npn \__siproc_hill:N #1
+  {
+    \tl_clear:N #1
+    \seq_set_eq:NN \l__siproc_sorted_seq \l__siproc_el_seq
+    \seq_sort:Nn \l__siproc_sorted_seq
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_if_in:NnT \l__siproc_sorted_seq { C }
+      {
+        \seq_remove_all:Nn \l__siproc_sorted_seq { C }
+        \seq_remove_all:Nn \l__siproc_sorted_seq { H }
+        \seq_put_left:Nn \l__siproc_sorted_seq { H }
+        \seq_put_left:Nn \l__siproc_sorted_seq { C }
+      }
+    \seq_map_inline:Nn \l__siproc_sorted_seq
+      {
+        \prop_get:NnNT \l__siproc_count_prop {##1} \l__siproc_n_tl
+          {
+            \int_compare:nNnT { \l__siproc_n_tl } > { 0 }
+              {
+                \tl_put_right:Nn #1 {##1}
+                \int_compare:nNnT { \l__siproc_n_tl } > { 1 }
+                  { \tl_put_right:Nx #1 { \exp_not:N \textsubscript { \l__siproc_n_tl } } }
+              }
+          }
+      }
+  }
+
+% =====================================================================
+%  Atomic data
+% =====================================================================
+% Monoisotopic masses (most abundant isotope) for HRMS
+\prop_const_from_keyval:Nn \c__siproc_mass_prop
+  {
+    H  = 1.00782503223 ,  D  = 2.01410177812 ,  Li = 7.0160034366 ,
+    B  = 11.00930536 ,    C  = 12 ,             N  = 14.00307400443 ,
+    O  = 15.99491461957 , F  = 18.99840316273 , Na = 22.9897692820 ,
+    Mg = 23.985041697 ,   Al = 26.98153853 ,    Si = 27.97692653465 ,
+    P  = 30.97376199842 , S  = 31.9720711744 ,  Cl = 34.968852682 ,
+    K  = 38.9637064864 ,  Ca = 39.962590863 ,   Sc = 44.9559083 ,
+    Ti = 47.94794198 ,    V  = 50.9439570 ,     Cr = 51.94050623 ,
+    Mn = 54.93804391 ,    Fe = 55.93493633 ,    Co = 58.93319429 ,
+    Ni = 57.93534241 ,    Cu = 62.92959772 ,    Zn = 63.92914201 ,
+    Ga = 68.9255735 ,     Ge = 73.921177761 ,   As = 74.92159457 ,
+    Se = 79.9165218 ,     Br = 78.9183376 ,     Rb = 84.9117897379 ,
+    Sr = 87.9056125 ,     Y  = 88.9058403 ,     Zr = 89.9046977 ,
+    Mo = 97.9054050 ,     Ru = 101.9043441 ,    Rh = 102.905498 ,
+    Pd = 105.9034804 ,    Ag = 106.9050916 ,    Cd = 113.9033651 ,
+    In = 114.9038788 ,    Sn = 119.90220163 ,   Sb = 120.903812 ,
+    Te = 129.906222748 ,  I  = 126.9044719 ,    Cs = 132.905451961 ,
+    Ba = 137.905247 ,     La = 138.9063563 ,    Ce = 139.9054431 ,
+    Yb = 173.9388664 ,    W  = 183.9509312 ,    Re = 186.9557501 ,
+    Os = 191.9614770 ,    Ir = 192.9629216 ,    Pt = 194.9647917 ,
+    Au = 196.96656879 ,   Hg = 201.9706434 ,    Tl = 204.9744278 ,
+    Pb = 207.9766525 ,    Bi = 208.9803991
+  }
+\fp_const:Nn \c__siproc_electron_fp { 0.000548579909 }
+
+% Standard atomic weights (IUPAC, conventional values) for molar masses,
+% amounts and elemental analysis
+\prop_const_from_keyval:Nn \c__siproc_avg_prop
+  {
+    H  = 1.008 ,    D  = 2.014 ,    Li = 6.94 ,     Be = 9.0122 ,
+    B  = 10.81 ,    C  = 12.011 ,   N  = 14.007 ,   O  = 15.999 ,
+    F  = 18.998 ,   Na = 22.990 ,   Mg = 24.305 ,   Al = 26.982 ,
+    Si = 28.085 ,   P  = 30.974 ,   S  = 32.06 ,    Cl = 35.45 ,
+    K  = 39.098 ,   Ca = 40.078 ,   Sc = 44.956 ,   Ti = 47.867 ,
+    V  = 50.942 ,   Cr = 51.996 ,   Mn = 54.938 ,   Fe = 55.845 ,
+    Co = 58.933 ,   Ni = 58.693 ,   Cu = 63.546 ,   Zn = 65.38 ,
+    Ga = 69.723 ,   Ge = 72.630 ,   As = 74.922 ,   Se = 78.971 ,
+    Br = 79.904 ,   Rb = 85.468 ,   Sr = 87.62 ,    Y  = 88.906 ,
+    Zr = 91.224 ,   Mo = 95.95 ,    Ru = 101.07 ,   Rh = 102.91 ,
+    Pd = 106.42 ,   Ag = 107.87 ,   Cd = 112.41 ,   In = 114.82 ,
+    Sn = 118.71 ,   Sb = 121.76 ,   Te = 127.60 ,   I  = 126.90 ,
+    Cs = 132.91 ,   Ba = 137.33 ,   La = 138.91 ,   Ce = 140.12 ,
+    Sm = 150.36 ,   Yb = 173.05 ,   W  = 183.84 ,   Re = 186.21 ,
+    Os = 190.23 ,   Ir = 192.22 ,   Pt = 195.08 ,   Au = 196.97 ,
+    Hg = 200.59 ,   Tl = 204.38 ,   Pb = 207.2 ,    Bi = 208.98
+  }
+
+% Molar mass from a formula (or a plain number) -> fp variable #2;
+% \l__siproc_mwok_bool tells whether it worked
+\cs_new_protected:Npn \__siproc_mw:nN #1#2
+  {
+    \fp_zero:N #2
+    \tl_set:Nn \l__siproc_tmp_tl {#1}
+    \tl_remove_all:Nn \l__siproc_tmp_tl { ~ }
+    \tl_replace_all:Nnn \l__siproc_tmp_tl { , } { . }
+    \bool_set_true:N \l__siproc_mwok_bool
+    \tl_if_blank:VTF \l__siproc_tmp_tl
+      { \bool_set_false:N \l__siproc_mwok_bool }
+      {
+        \__siproc_if_number:VTF \l__siproc_tmp_tl
+          { \fp_set:Nn #2 { \l__siproc_tmp_tl } }
+          {
+            \__siproc_load_formula:V \l__siproc_tmp_tl
+            \bool_if:NTF \l__siproc_fok_bool
+              {
+                \tl_clear:N \l__siproc_unknown_tl
+                \seq_map_inline:Nn \l__siproc_el_seq
+                  {
+                    \prop_get:NnN \l__siproc_count_prop {##1} \l__siproc_n_tl
+                    \prop_get:NnNTF \c__siproc_avg_prop {##1} \l__siproc_m_tl
+                      { \fp_add:Nn #2 { \l__siproc_n_tl * \l__siproc_m_tl } }
+                      {
+                        \bool_set_false:N \l__siproc_mwok_bool
+                        \tl_put_right:Nn \l__siproc_unknown_tl { ~ ##1 }
+                      }
+                  }
+                \bool_if:NF \l__siproc_mwok_bool
+                  {
+                    \__siproc_warn:nxxx { unknown-avg }
+                      { \tl_to_str:N \l__siproc_number_tl }
+                      { \tl_to_str:N \l__siproc_unknown_tl } { }
+                  }
+              }
+              { \bool_set_false:N \l__siproc_mwok_bool }
+          }
+      }
+    % a zero or infinite molar mass cannot be used
+    \fp_compare:nF { 0 < #2 < inf }
+      { \bool_set_false:N \l__siproc_mwok_bool }
+  }
+\cs_generate_variant:Nn \__siproc_mw:nN { V }
+
+% =====================================================================
+%  Amounts: \reagent[opts]{formula or M}{amount}
+% =====================================================================
+% Amount string -> \l__siproc_amtnum_tl (number with '.') and
+% \l__siproc_mode_tl: equiv | molpct | mmol | mg | g | ml | ul
+\cs_new_protected:Npn \__siproc_amount:n #1
+  {
+    \regex_extract_once:NnNTF \c__siproc_amtnum_regex {#1} \l__siproc_tmp_seq
+      {
+        \tl_set:Nx \l__siproc_amtnum_tl { \seq_item:Nn \l__siproc_tmp_seq { 2 } }
+        \tl_replace_all:Nnn \l__siproc_amtnum_tl { , } { . }
+      }
+      { \tl_set:Nn \l__siproc_amtnum_tl { 1 } }
+    % later tests take precedence (mmol over mol, mg over g, ...)
+    \tl_set:Nn \l__siproc_mode_tl { equiv }
+    \regex_match:nnT { \d \s* g \b }  {#1} { \tl_set:Nn \l__siproc_mode_tl { g } }
+    \regex_match:nnT { [uU] [lL] }   {#1} { \tl_set:Nn \l__siproc_mode_tl { ul } }
+    \regex_match:nnT { m [lL] }      {#1} { \tl_set:Nn \l__siproc_mode_tl { ml } }
+    \regex_match:nnT { mg }          {#1} { \tl_set:Nn \l__siproc_mode_tl { mg } }
+    \regex_match:nnT { mol }         {#1} { \tl_set:Nn \l__siproc_mode_tl { molpct } }
+    \regex_match:nnT { mmol }        {#1} { \tl_set:Nn \l__siproc_mode_tl { mmol } }
+  }
+
+% fp value -> formatted string with unit (mass in mg or g)
+\cs_new_protected:Npn \__siproc_fmt_mass:nN #1#2
+  {
+    \fp_compare:nNnTF {#1} < { 999.5 }
+      {
+        \__siproc_sig:nnN {#1} { \l__siproc_sfmass_tl } #2
+        \__siproc_num:VN #2 #2
+        \tl_put_right:Nn #2 { \nobreakspace mg }
+      }
+      {
+        \__siproc_sig:nnN { (#1) / 1000 } { \l__siproc_sfmass_tl } #2
+        \__siproc_num:VN #2 #2
+        \tl_put_right:Nn #2 { \nobreakspace g }
+      }
+  }
+% volume in mL (below 0.1 mL in microlitres)
+\cs_new_protected:Npn \__siproc_fmt_vol:nN #1#2
+  {
+    \fp_compare:nNnTF {#1} < { 0.0995 }
+      {
+        \__siproc_sig:nnN { (#1) * 1000 } { \l__siproc_sfvol_tl } #2
+        \__siproc_num:VN #2 #2
+        \tl_put_right:Nn #2 { \nobreakspace \textmu L }
+      }
+      {
+        \__siproc_sig:nnN {#1} { \l__siproc_sfvol_tl } #2
+        \__siproc_num:VN #2 #2
+        \tl_put_right:Nn #2 { \nobreakspace mL }
+      }
+  }
+\cs_new_protected:Npn \__siproc_fmt_mmol:nN #1#2
+  {
+    \__siproc_sig:nnN {#1} { \l__siproc_sfmmol_tl } #2
+    \__siproc_num:VN #2 #2
+    \tl_put_right:Nn #2 { \nobreakspace mmol }
+  }
+% a number exactly as the user typed it, plus a unit
+\cs_new_protected:Npn \__siproc_fmt_typed:nN #1#2
+  {
+    \__siproc_num:VN \l__siproc_amtnum_tl #2
+    \tl_put_right:Nn #2 { \nobreakspace #1 }
+  }
+
+\cs_new_protected:Npn \__siproc_set_base:
+  {
+    \bool_if:NF \g__siproc_base_bool
+      {
+        \fp_gset_eq:NN \g__siproc_base_fp \l__siproc_mmol_fp
+        \bool_gset_true:N \g__siproc_base_bool
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_reagent:nn #1#2
+  {
+    \tl_if_blank:VTF \l__siproc_r_mw_tl
+      { \__siproc_mw:nN {#1} \l__siproc_mw_fp }
+      { \__siproc_mw:VN \l__siproc_r_mw_tl \l__siproc_mw_fp }
+    \__siproc_amount:n {#2}
+    \tl_replace_all:Nnn \l__siproc_r_d_tl { , } { . }
+    \tl_replace_all:Nnn \l__siproc_r_c_tl { , } { . }
+    \seq_clear:N \l__siproc_parts_seq
+    \bool_set_true:N \l__siproc_amtok_bool
+    % 1. amount of substance (mmol)
+    \str_case:VnF \l__siproc_mode_tl
+      {
+        { mmol }
+          {
+            \fp_set:Nn \l__siproc_mmol_fp { \l__siproc_amtnum_tl }
+            \__siproc_set_base:
+          }
+        { mg }
+          {
+            \fp_set:Nn \l__siproc_mmol_fp { \l__siproc_amtnum_tl / \l__siproc_mw_fp }
+            \bool_if:NF \l__siproc_mwok_bool { \bool_set_false:N \l__siproc_amtok_bool }
+            \__siproc_set_base:
+          }
+        { g }
+          {
+            \fp_set:Nn \l__siproc_mmol_fp
+              { \l__siproc_amtnum_tl * 1000 / \l__siproc_mw_fp }
+            \bool_if:NF \l__siproc_mwok_bool { \bool_set_false:N \l__siproc_amtok_bool }
+            \__siproc_set_base:
+          }
+        { ml } { \__siproc_volume_to_mmol:nn { \l__siproc_amtnum_tl } {#1} }
+        { ul } { \__siproc_volume_to_mmol:nn { \l__siproc_amtnum_tl / 1000 } {#1} }
+        { molpct }
+          {
+            \bool_if:NTF \g__siproc_base_bool
+              {
+                \fp_set:Nn \l__siproc_mmol_fp
+                  { \l__siproc_amtnum_tl / 100 * \g__siproc_base_fp }
+              }
+              {
+                \bool_set_false:N \l__siproc_amtok_bool
+                \__siproc_warn:nxxx { no-base }
+                  { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#2} } { }
+              }
+          }
+      }
+      {
+        \bool_if:NTF \g__siproc_base_bool
+          {
+            \fp_set:Nn \l__siproc_mmol_fp
+              { \l__siproc_amtnum_tl * \g__siproc_base_fp }
+          }
+          {
+            \bool_set_false:N \l__siproc_amtok_bool
+            \__siproc_warn:nxxx { no-base }
+              { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#2} } { }
+          }
+      }
+    % 2. first part: mass or volume
+    \str_case:VnF \l__siproc_mode_tl
+      {
+        { mg } { \__siproc_fmt_typed:nN { mg } \l__siproc_va_tl }
+        { g }  { \__siproc_fmt_typed:nN { g }  \l__siproc_va_tl }
+        { ml } { \__siproc_fmt_typed:nN { mL } \l__siproc_va_tl }
+        { ul } { \__siproc_fmt_typed:nN { \textmu L } \l__siproc_va_tl }
+      }
+      {
+        \tl_clear:N \l__siproc_va_tl
+        \bool_if:NT \l__siproc_amtok_bool
+          {
+            \tl_if_blank:VTF \l__siproc_r_c_tl
+              {
+                \bool_if:NT \l__siproc_mwok_bool
+                  {
+                    \fp_set:Nn \l__siproc_mg_fp
+                      { \l__siproc_mmol_fp * \l__siproc_mw_fp }
+                    \tl_if_blank:VTF \l__siproc_r_d_tl
+                      { \__siproc_fmt_mass:nN { \l__siproc_mg_fp } \l__siproc_va_tl }
+                      {
+                        \__siproc_fmt_vol:nN
+                          { \l__siproc_mg_fp / ( \l__siproc_r_d_tl * 1000 ) }
+                          \l__siproc_va_tl
+                      }
+                  }
+              }
+              {
+                \__siproc_fmt_vol:nN
+                  { \l__siproc_mmol_fp / \l__siproc_r_c_tl } \l__siproc_va_tl
+              }
+          }
+      }
+    \tl_if_empty:NF \l__siproc_va_tl
+      { \seq_put_right:NV \l__siproc_parts_seq \l__siproc_va_tl }
+    % 3. mmol
+    \str_if_eq:VnTF \l__siproc_mode_tl { mmol }
+      {
+        \__siproc_fmt_typed:nN { mmol } \l__siproc_vb_tl
+        \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vb_tl
+      }
+      {
+        \bool_if:NT \l__siproc_amtok_bool
+          {
+            \__siproc_fmt_mmol:nN { \l__siproc_mmol_fp } \l__siproc_vb_tl
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vb_tl
+          }
+      }
+    % 4. mol% or equivalents
+    \str_case:Vn \l__siproc_mode_tl
+      {
+        { molpct }
+          {
+            \__siproc_num:VN \l__siproc_amtnum_tl \l__siproc_vc_tl
+            \tl_put_right:Nn \l__siproc_vc_tl { \nobreakspace mol\% }
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vc_tl
+          }
+        { equiv }
+          {
+            \bool_lazy_or:nnT { \l__siproc_r_showeq_bool }
+              { \bool_not_p:n { \l__siproc_amtok_bool } }
+              {
+                \__siproc_num:VN \l__siproc_amtnum_tl \l__siproc_vc_tl
+                \tl_put_right:Nx \l__siproc_vc_tl
+                  { \exp_not:N \nobreakspace \exp_not:V \l__siproc_equivword_tl }
+                \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vc_tl
+              }
+          }
+      }
+    \bool_if:NT \l__siproc_r_paren_bool { ( }
+    \seq_use:Nn \l__siproc_parts_seq { , ~ }
+    \bool_if:NT \l__siproc_r_paren_bool { ) }
+  }
+\cs_generate_variant:Nn \str_case:nn { V }
+
+% a volume (mL) -> mmol, by density or by concentration
+\cs_new_protected:Npn \__siproc_volume_to_mmol:nn #1#2
+  {
+    \tl_if_blank:VTF \l__siproc_r_c_tl
+      {
+        \tl_if_blank:VTF \l__siproc_r_d_tl
+          {
+            \bool_set_false:N \l__siproc_amtok_bool
+            \__siproc_warn:nxxx { no-volume }
+              { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#2} } { }
+          }
+          {
+            \fp_set:Nn \l__siproc_mmol_fp
+              { (#1) * \l__siproc_r_d_tl * 1000 / \l__siproc_mw_fp }
+            \bool_if:NF \l__siproc_mwok_bool { \bool_set_false:N \l__siproc_amtok_bool }
+          }
+      }
+      { \fp_set:Nn \l__siproc_mmol_fp { (#1) * \l__siproc_r_c_tl } }
+    \bool_if:NT \l__siproc_amtok_bool { \__siproc_set_base: }
+  }
+
+\NewDocumentCommand \reagent { O { } m m }
+  {
+    \group_begin:
+      \tl_clear:N \l__siproc_r_d_tl
+      \tl_clear:N \l__siproc_r_c_tl
+      \tl_clear:N \l__siproc_r_mw_tl
+      \bool_set_eq:NN \l__siproc_r_showeq_bool \l__siproc_showeq_bool
+      \bool_set_eq:NN \l__siproc_r_paren_bool \l__siproc_paren_bool
+      \keys_set:nn { siproc / reagent } {#1}
+      \__siproc_check_pos:Nn \l__siproc_r_d_tl { d }
+      \__siproc_check_pos:Nn \l__siproc_r_c_tl { c }
+      \__siproc_check_pos:Nn \l__siproc_r_mw_tl { M }
+      \__siproc_reagent:nn {#2} {#3}
+    \group_end:
+  }
+
+% =====================================================================
+%  Yield: \yield[opts]{mass}, \yield*{mass}
+% =====================================================================
+\NewDocumentCommand \yield { s O { } m }
+  {
+    \group_begin:
+      \tl_set:Nn \l__siproc_p_ratio_tl { 1 }
+      \tl_set_eq:NN \l__siproc_p_formula_tl \l__siproc_cformula_tl
+      \tl_clear:N \l__siproc_r_mw_tl
+      \bool_set_eq:NN \l__siproc_r_paren_bool \l__siproc_paren_bool
+      \keys_set:nn { siproc / yield } {#2}
+      \__siproc_check_pos:Nn \l__siproc_p_ratio_tl { ratio }
+      \__siproc_check_pos:Nn \l__siproc_r_mw_tl { M }
+      \tl_if_blank:VT \l__siproc_p_ratio_tl
+        { \tl_set:Nn \l__siproc_p_ratio_tl { 1 } }
+      \__siproc_product:nn {#1} {#3}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__siproc_product:nn #1#2
+  {
+    \__siproc_amount:n {#2}
+    \str_if_eq:VnT \l__siproc_mode_tl { equiv }
+      { \tl_set:Nn \l__siproc_mode_tl { mg } }   % a bare number means mg
+    \tl_replace_all:Nnn \l__siproc_p_ratio_tl { , } { . }
+    \tl_if_blank:VTF \l__siproc_r_mw_tl
+      {
+        \tl_if_blank:VTF \l__siproc_p_formula_tl
+          {
+            \bool_set_false:N \l__siproc_mwok_bool
+            \__siproc_warn:nxxx { no-formula }
+              { \tl_to_str:N \l__siproc_number_tl }
+              { \token_to_str:N \yield } { }
+          }
+          { \__siproc_mw:VN \l__siproc_p_formula_tl \l__siproc_mw_fp }
+      }
+      { \__siproc_mw:VN \l__siproc_r_mw_tl \l__siproc_mw_fp }
+    \fp_set:Nn \l__siproc_mg_fp
+      {
+        \l__siproc_amtnum_tl
+        * \str_if_eq:VnTF \l__siproc_mode_tl { g } { 1000 } { 1 }
+      }
+    \seq_clear:N \l__siproc_parts_seq
+    \str_if_eq:VnTF \l__siproc_mode_tl { g }
+      { \__siproc_fmt_typed:nN { g }  \l__siproc_va_tl }
+      { \__siproc_fmt_typed:nN { mg } \l__siproc_va_tl }
+    \seq_put_right:NV \l__siproc_parts_seq \l__siproc_va_tl
+    \tl_clear:N \l__siproc_vc_tl
+    \bool_if:NT \l__siproc_mwok_bool
+      {
+        \fp_set:Nn \l__siproc_mmol_fp { \l__siproc_mg_fp / \l__siproc_mw_fp }
+        \__siproc_fmt_mmol:nN { \l__siproc_mmol_fp } \l__siproc_vb_tl
+        \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vb_tl
+        \bool_lazy_and:nnT { \g__siproc_base_bool }
+          { \fp_compare_p:n { 0 < \g__siproc_base_fp < inf } }
+          {
+            \fp_set:Nn \l__siproc_x_fp
+              {
+                \l__siproc_mmol_fp
+                / ( \l__siproc_p_ratio_tl * \g__siproc_base_fp ) * 100
+              }
+            \fp_compare:nNnT { \l__siproc_x_fp } > { 100.5 }
+              {
+                \__siproc_warn:nxxx { yield-high }
+                  { \tl_to_str:N \l__siproc_number_tl }
+                  { \fp_eval:n { round ( \l__siproc_x_fp , 1 ) } } { }
+              }
+            \__siproc_fixed:nnN { \l__siproc_x_fp } { \l__siproc_yielddig_tl }
+              \l__siproc_vc_tl
+            \__siproc_num:VN \l__siproc_vc_tl \l__siproc_vc_tl
+            \tl_put_right:Nn \l__siproc_vc_tl { \% }
+            \seq_put_right:NV \l__siproc_parts_seq \l__siproc_vc_tl
+          }
+      }
+    \bool_if:NTF #1
+      { \tl_use:N \l__siproc_vc_tl }
+      {
+        \bool_if:NT \l__siproc_r_paren_bool { ( }
+        \seq_use:Nn \l__siproc_parts_seq { , ~ }
+        \bool_if:NT \l__siproc_r_paren_bool { ) }
+      }
+  }
+
+% =====================================================================
+%  Elemental analysis: \EA[formula]{found}
+% =====================================================================
+\NewDocumentCommand \EA { O { } m }
+  {
+    % a silent dry run tells us whether there is anything to print at all
+    \bool_set_true:N \l__siproc_quiet_bool
+    \tl_if_blank:nTF {#1}
+      { \tl_set_eq:NN \l__siproc_ea_formula_tl \l__siproc_cformula_tl }
+      { \tl_set:Nn \l__siproc_ea_formula_tl {#1} }
+    \__siproc_mw:VN \l__siproc_ea_formula_tl \l__siproc_mw_fp
+    \bool_set_false:N \l__siproc_quiet_bool
+    \bool_lazy_and:nnTF
+      { \tl_if_blank_p:n {#2} }
+      { \bool_not_p:n { \l__siproc_mwok_bool } }
+      {
+        \__siproc_warn:nxxx { no-formula }
+          { \tl_to_str:N \l__siproc_number_tl } { \token_to_str:N \EA } { }
+      }
+      { \__siproc_item:n { \__siproc_ea:nn {#1} {#2} } }
+  }
+
+\cs_new_protected:Npn \__siproc_ea:nn #1#2
+  {
+    \tl_if_blank:nTF {#1}
+      { \tl_set_eq:NN \l__siproc_ea_formula_tl \l__siproc_cformula_tl }
+      { \tl_set:Nn \l__siproc_ea_formula_tl {#1} }
+    \tl_if_blank:VT \l__siproc_ea_formula_tl
+      {
+        \__siproc_warn:nxxx { no-formula }
+          { \tl_to_str:N \l__siproc_number_tl } { \token_to_str:N \EA } { }
+      }
+    \__siproc_mw:VN \l__siproc_ea_formula_tl \l__siproc_mw_fp
+    \__siproc_hill:N \l__siproc_fdisp_tl
+    % found values: "C 56.40, H 3.71, N 5.01" (also "C, 56.40; H, 3.71")
+    \prop_clear:N \l__siproc_ea_found_prop
+    \seq_clear:N \l__siproc_ea_el_seq
+    \regex_extract_all:NnN \c__siproc_ea_regex {#2} \l__siproc_ea_seq
+    \int_step_inline:nnnn { 1 } { 3 } { \seq_count:N \l__siproc_ea_seq }
+      {
+        \tl_set:Nx \l__siproc_va_tl { \seq_item:Nn \l__siproc_ea_seq { ##1 + 1 } }
+        \tl_set:Nx \l__siproc_vb_tl { \seq_item:Nn \l__siproc_ea_seq { ##1 + 2 } }
+        \tl_replace_all:Nnn \l__siproc_vb_tl { , } { . }
+        \seq_put_right:NV \l__siproc_ea_el_seq \l__siproc_va_tl
+        \prop_put:NVV \l__siproc_ea_found_prop \l__siproc_va_tl \l__siproc_vb_tl
+      }
+    % nothing found given: C, H, N, S (those present in the formula)
+    \seq_if_empty:NT \l__siproc_ea_el_seq
+      {
+        \clist_map_inline:nn { C , H , N , S }
+          {
+            \prop_get:NnNT \l__siproc_count_prop {##1} \l__siproc_n_tl
+              {
+                \int_compare:nNnT { \l__siproc_n_tl } > { 0 }
+                  { \seq_put_right:Nn \l__siproc_ea_el_seq {##1} }
+              }
+          }
+      }
+    \tl_clear:N \l__siproc_ea_calc_tl
+    \tl_clear:N \l__siproc_ea_found_tl
+    \bool_if:NT \l__siproc_mwok_bool
+      {
+        \seq_map_inline:Nn \l__siproc_ea_el_seq
+          {
+            \prop_get:NnNF \l__siproc_count_prop {##1} \l__siproc_n_tl
+              { \tl_set:Nn \l__siproc_n_tl { 0 } }
+            \prop_get:NnNF \c__siproc_avg_prop {##1} \l__siproc_m_tl
+              { \tl_set:Nn \l__siproc_m_tl { 0 } }
+            \fp_set:Nn \l__siproc_x_fp
+              { \l__siproc_n_tl * \l__siproc_m_tl / \l__siproc_mw_fp * 100 }
+            \__siproc_fixed:nnN { \l__siproc_x_fp } { 2 } \l__siproc_vc_tl
+            \prop_get:NnNTF \l__siproc_ea_found_prop {##1} \l__siproc_vd_tl
+              {
+                \fp_compare:nNnT
+                  { abs ( \l__siproc_vd_tl - \l__siproc_x_fp ) }
+                  > { \l__siproc_ealimit_tl }
+                  {
+                    \__siproc_warn:nxxxx { ea-dev }
+                      { \tl_to_str:N \l__siproc_number_tl } { ##1 }
+                      { \l__siproc_vd_tl } { \l__siproc_vc_tl }
+                  }
+              }
+              { }
+            \__siproc_num:VN \l__siproc_vc_tl \l__siproc_vc_tl
+            \tl_if_empty:NF \l__siproc_ea_calc_tl
+              { \tl_put_right:Nn \l__siproc_ea_calc_tl { ; ~ } }
+            \tl_put_right:Nx \l__siproc_ea_calc_tl
+              {
+                \exp_not:N \__siproc_ea_pair:nn
+                  { ##1 } { \exp_not:V \l__siproc_vc_tl }
+              }
+          }
+      }
+    % the found values, as given
+    \seq_map_inline:Nn \l__siproc_ea_el_seq
+      {
+        \prop_get:NnNT \l__siproc_ea_found_prop {##1} \l__siproc_vd_tl
+          {
+            \__siproc_num:VN \l__siproc_vd_tl \l__siproc_vd_tl
+            \tl_if_empty:NF \l__siproc_ea_found_tl
+              { \tl_put_right:Nn \l__siproc_ea_found_tl { ; ~ } }
+            \tl_put_right:Nx \l__siproc_ea_found_tl
+              {
+                \exp_not:N \__siproc_ea_pair:nn
+                  { ##1 } { \exp_not:V \l__siproc_vd_tl }
+              }
+          }
+      }
+    \__siproc_ea_format:
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { NVV }
+
+% =====================================================================
+%  HRMS
+% =====================================================================
+\cs_new_protected:Npn \__siproc_adduct:nnn #1#2#3
+  {
+    \tl_put_right:Nn \l__siproc_ioninner_tl { \nobreakspace }
+    \str_if_eq:nnTF {#1} { - }
+      { \tl_put_right:Nn \l__siproc_ioninner_tl { \textminus } }
+      { \tl_put_right:Nn \l__siproc_ioninner_tl { + } }
+    \tl_put_right:Nn \l__siproc_ioninner_tl { \nobreakspace #2 }
+    \__siproc_chem:nN {#3} \l__siproc_frag_tl
+    \tl_put_right:NV \l__siproc_ioninner_tl \l__siproc_frag_tl
+    \__siproc_parse_formula:nn {#3}
+      { ( \str_if_eq:nnTF {#1} { - } { -1 } { 1 } ) * ( \tl_if_blank:nTF {#2} { 1 } {#2} ) }
+  }
+
+\cs_new_protected:Npn \__siproc_parse_ion:n #1
+  {
+    \tl_set:Nn \l__siproc_ionin_tl {#1}
+    \tl_remove_all:Nn \l__siproc_ionin_tl { ~ }
+    \tl_clear:N \l__siproc_ioninner_tl
+    \int_set:Nn \l__siproc_z_int { 1 }
+    \regex_extract_once:NVNTF \c__siproc_ion_regex \l__siproc_ionin_tl \l__siproc_ion_seq
+      {
+        \tl_set:Nx \l__siproc_ionbr_tl   { \seq_item:Nn \l__siproc_ion_seq { 2 } }
+        \tl_set:Nx \l__siproc_ionadd_tl  { \seq_item:Nn \l__siproc_ion_seq { 3 } }
+        \tl_set:Nx \l__siproc_ioncn_tl   { \seq_item:Nn \l__siproc_ion_seq { 5 } }
+        \tl_set:Nx \l__siproc_ioncs_tl   { \seq_item:Nn \l__siproc_ion_seq { 6 } }
+        \tl_set:Nx \l__siproc_iontail_tl { \seq_item:Nn \l__siproc_ion_seq { 7 } }
+        % adducts: add them to the formula and to the displayed ion
+        \tl_set_eq:NN \l__siproc_atmp_tl \l__siproc_ionadd_tl
+        \regex_replace_all:NnN \c__siproc_adduct_regex
+          { \c{__siproc_adduct:nnn} \cB\{ \1 \cE\} \cB\{ \2 \cE\} \cB\{ \3 \cE\} }
+          \l__siproc_atmp_tl
+        \tl_use:N \l__siproc_atmp_tl
+        % charge: if not written, the sign of the first adduct (M+H -> +)
+        \tl_if_blank:VT \l__siproc_ioncs_tl
+          {
+            \tl_if_blank:VTF \l__siproc_ionadd_tl
+              { \tl_set:Nn \l__siproc_ioncs_tl { + } }
+              { \tl_set:Nx \l__siproc_ioncs_tl { \tl_head:N \l__siproc_ionadd_tl } }
+          }
+        \int_set:Nn \l__siproc_z_int
+          {
+            ( \str_if_eq:VnTF \l__siproc_ioncs_tl { - } { -1 } { 1 } )
+            * ( \tl_if_blank:VTF \l__siproc_ioncn_tl { 1 } { \l__siproc_ioncn_tl } )
+          }
+        \tl_set:Nx \l__siproc_chargedisp_tl
+          {
+            \exp_not:N \textsuperscript
+              {
+                \int_compare:nNnT { \int_abs:n { \l__siproc_z_int } } > { 1 }
+                  { \int_abs:n { \l__siproc_z_int } }
+                \int_compare:nNnTF { \l__siproc_z_int } < { 0 }
+                  { \exp_not:N \textminus } { + }
+                \tl_if_blank:VF \l__siproc_iontail_tl { \exp_not:N \textbullet }
+              }
+          }
+        \bool_lazy_and:nnTF
+          { \tl_if_blank_p:V \l__siproc_ionbr_tl }
+          { \tl_if_blank_p:V \l__siproc_ionadd_tl }
+          { \tl_set:Nn \l__siproc_iondisp_tl { M } }
+          { \tl_set:Nx \l__siproc_iondisp_tl { [ M \exp_not:V \l__siproc_ioninner_tl ] } }
+        \tl_put_right:NV \l__siproc_iondisp_tl \l__siproc_chargedisp_tl
+      }
+      {
+        \__siproc_warn:nxxx { bad-ion }
+          { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#1} } { }
+        \bool_set_false:N \l__siproc_fok_bool
+        \tl_set:Nn \l__siproc_iondisp_tl {#1}
+        \tl_clear:N \l__siproc_chargedisp_tl
+      }
+  }
+\cs_generate_variant:Nn \__siproc_parse_ion:n { V }
+
+\cs_new_protected:Npn \__siproc_check_counts:
+  {
+    \seq_map_inline:Nn \l__siproc_el_seq
+      {
+        \prop_get:NnN \l__siproc_count_prop {##1} \l__siproc_n_tl
+        \int_compare:nNnT { \l__siproc_n_tl } < { 0 }
+          {
+            \bool_if:NT \l__siproc_fok_bool
+              {
+                \__siproc_warn:nxxx { negative }
+                  { \tl_to_str:N \l__siproc_number_tl } { ##1 } { }
+              }
+            \bool_set_false:N \l__siproc_fok_bool
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_mass:
+  {
+    \fp_zero:N \l__siproc_mass_fp
+    \bool_set_true:N \l__siproc_massok_bool
+    \tl_clear:N \l__siproc_unknown_tl
+    \seq_map_inline:Nn \l__siproc_el_seq
+      {
+        \prop_get:NnN \l__siproc_count_prop {##1} \l__siproc_n_tl
+        \prop_get:NnNTF \c__siproc_mass_prop {##1} \l__siproc_m_tl
+          { \fp_add:Nn \l__siproc_mass_fp { \l__siproc_n_tl * \l__siproc_m_tl } }
+          {
+            \bool_set_false:N \l__siproc_massok_bool
+            \tl_put_right:Nn \l__siproc_unknown_tl { ~ ##1 }
+          }
+      }
+    \bool_if:NT \l__siproc_electron_bool
+      { \fp_sub:Nn \l__siproc_mass_fp { \l__siproc_z_int * \c__siproc_electron_fp } }
+    \fp_set:Nn \l__siproc_mass_fp
+      { \l__siproc_mass_fp / abs ( \l__siproc_z_int ) }
+  }
+
+\NewDocumentCommand \HRMS { O { } m m m }
+  {
+    \__siproc_item:n
+      {
+        \tl_set_eq:NN \l__siproc_cur_ion_tl \l__siproc_ion_tl
+        \tl_set_eq:NN \l__siproc_cur_src_tl \l__siproc_source_tl
+        \tl_if_in:nnTF {#1} { = }
+          { \keys_set:nn { siproc / hrms } {#1} }
+          { \tl_if_blank:nF {#1} { \tl_set:Nn \l__siproc_cur_ion_tl {#1} } }
+        \tl_if_blank:nTF {#2}
+          { \__siproc_hrms:Vnn \l__siproc_cformula_tl {#3} {#4} }
+          { \__siproc_hrms:nnn {#2} {#3} {#4} }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_hrms:nnn #1#2#3
+  {
+    \tl_set:Nn \l__siproc_tmp_tl {#1}
+    \tl_remove_all:Nn \l__siproc_tmp_tl { ~ }
+    \tl_if_blank:VTF \l__siproc_tmp_tl
+      { \__siproc_hrms_short:n {#3} }
+      { \__siproc_hrms_full:nnn {#1} {#2} {#3} }
+  }
+
+% without a molecular formula only the found value can be printed
+\cs_new_protected:Npn \__siproc_hrms_short:n #1
+  {
+    \__siproc_warn:nxxx { no-formula }
+      { \tl_to_str:N \l__siproc_number_tl } { \token_to_str:N \HRMS } { }
+    \__siproc_num:nN {#1} \l__siproc_founddisp_tl
+    HRMS
+    \tl_if_blank:VTF \l__siproc_cur_src_tl
+      { \c_space_tl }
+      { ~ ( \tl_use:N \l__siproc_cur_src_tl ) ~ }
+    \textit { m/z } : ~ \tl_use:N \l__siproc_founddisp_tl
+  }
+
+\cs_new_protected:Npn \__siproc_hrms_full:nnn #1#2#3
+  {
+    \__siproc_load_formula:n {#1}
+    \__siproc_parse_ion:V \l__siproc_cur_ion_tl
+    \bool_if:NT \l__siproc_fok_bool { \__siproc_check_counts: }
+    % displayed ion formula
+    \bool_if:NTF \l__siproc_fok_bool
+      {
+        \__siproc_hill:N \l__siproc_fdisp_tl
+        \tl_put_right:NV \l__siproc_fdisp_tl \l__siproc_chargedisp_tl
+      }
+      { \__siproc_chem:VN \l__siproc_formula_tl \l__siproc_fdisp_tl }
+    % exact mass
+    \bool_set_false:N \l__siproc_massok_bool
+    \bool_if:NT \l__siproc_fok_bool { \__siproc_mass: }
+    % calculated / found values
+    \tl_set:Nn \l__siproc_calc_tl {#2}
+    \tl_set:Nn \l__siproc_found_tl {#3}
+    \tl_remove_all:Nn \l__siproc_calc_tl { ~ }
+    \tl_remove_all:Nn \l__siproc_found_tl { ~ }
+    \tl_replace_all:Nnn \l__siproc_calc_tl { , } { . }
+    \tl_replace_all:Nnn \l__siproc_found_tl { , } { . }
+    \tl_if_blank:VTF \l__siproc_calc_tl
+      {
+        \bool_if:NTF \l__siproc_massok_bool
+          {
+            \__siproc_fixed:nnN { \l__siproc_mass_fp } { \l__siproc_digits_tl }
+              \l__siproc_calc_tl
+          }
+          {
+            \tl_set:Nn \l__siproc_calc_tl { ??? }
+            \__siproc_warn:nxxx { unknown-element }
+              { \tl_to_str:N \l__siproc_number_tl }
+              { \tl_to_str:N \l__siproc_unknown_tl } { }
+          }
+      }
+      {
+        \bool_if:NT \l__siproc_massok_bool
+          {
+            \__siproc_if_number:VT \l__siproc_calc_tl
+              {
+                \fp_compare:nNnT
+                  { abs ( \l__siproc_calc_tl - \l__siproc_mass_fp ) } > { 0.0015 }
+                  {
+                    \__siproc_fixed:nnN { \l__siproc_mass_fp } { 4 } \l__siproc_tmp_tl
+                    \__siproc_warn:nxxx { calcd-mismatch }
+                      { \tl_to_str:N \l__siproc_number_tl }
+                      { \l__siproc_calc_tl } { \l__siproc_tmp_tl }
+                  }
+              }
+          }
+      }
+    \__siproc_if_number:VT \l__siproc_calc_tl
+      {
+        \__siproc_if_number:VT \l__siproc_found_tl
+          {
+            \fp_compare:nT { 0 < \l__siproc_calc_tl < inf }
+              {
+            \fp_set:Nn \l__siproc_ppmval_fp
+              { abs ( \l__siproc_found_tl - \l__siproc_calc_tl )
+                / \l__siproc_calc_tl * 1000000 }
+            \fp_compare:nNnT { \l__siproc_ppmval_fp } > { \l__siproc_ppm_tl }
+              {
+                \__siproc_warn:nxxx { ppm }
+                  { \tl_to_str:N \l__siproc_number_tl }
+                  { \fp_eval:n { round ( \l__siproc_ppmval_fp , 1 ) } }
+                  { \l__siproc_ppm_tl }
+              }
+              }
+          }
+      }
+    \__siproc_num:VN \l__siproc_calc_tl  \l__siproc_calcdisp_tl
+    \__siproc_num:VN \l__siproc_found_tl \l__siproc_founddisp_tl
+    HRMS
+    \tl_if_blank:VTF \l__siproc_cur_src_tl
+      { \c_space_tl }
+      { ~ ( \tl_use:N \l__siproc_cur_src_tl ) ~ }
+    \textit { m/z } : ~
+    % an empty found value must reach the format as a blank argument
+    \tl_if_empty:NTF \l__siproc_founddisp_tl
+      {
+        \__siproc_hrms_format:nnnn
+          { \tl_use:N \l__siproc_iondisp_tl }
+          { \tl_use:N \l__siproc_fdisp_tl }
+          { \tl_use:N \l__siproc_calcdisp_tl }
+          { }
+      }
+      {
+        \__siproc_hrms_format:nnnn
+          { \tl_use:N \l__siproc_iondisp_tl }
+          { \tl_use:N \l__siproc_fdisp_tl }
+          { \tl_use:N \l__siproc_calcdisp_tl }
+          { \tl_use:N \l__siproc_founddisp_tl }
+      }
+  }
+\cs_generate_variant:Nn \__siproc_hrms:nnn { V }
+
+% =====================================================================
+%  Consistency checks (switched off with checks=false)
+%  Everything here only writes to the .log, the typeset text is untouched.
+% =====================================================================
+% The nucleus without its decoupling part: 13C{1H} -> 13C
+\cs_new_protected:Npn \__siproc_base_nucleus:nN #1#2
+  {
+    \regex_extract_once:nnNTF { \A (\d+[A-Za-z]+) } {#1} \l__siproc_chk_seq
+      { \tl_set:Nx #2 { \seq_item:Nn \l__siproc_chk_seq { 2 } } }
+      { \tl_set:Nn #2 {#1} }
+  }
+
+% The chemical shifts of a peak list -> \l__siproc_pk_seq.  Everything in
+% parentheses is dropped first, so the J values inside them are not read
+% as shifts; what is left is split at the commas.
+\cs_new_protected:Npn \__siproc_peaks:n #1
+  {
+    \tl_set:Nn \l__siproc_chk_tl {#1}
+    \prg_replicate:nn { 3 }
+      { \regex_replace_all:nnN { \( [^()]* \) } { } \l__siproc_chk_tl }
+    \seq_set_split:NnV \l__siproc_chk_seq { , } \l__siproc_chk_tl
+    \seq_clear:N \l__siproc_pk_seq
+    \seq_map_inline:Nn \l__siproc_chk_seq
+      {
+        \regex_extract_once:nnNT { \A \s* (\-?\d+(?:\.\d+)?) } {##1} \l__siproc_tmp_seq
+          { \seq_put_right:Nx \l__siproc_pk_seq { \seq_item:Nn \l__siproc_tmp_seq { 2 } } }
+      }
+  }
+
+% Sum of the nH integrals.  "Hz" is removed first so that the number in
+% "J = 8.5 Hz" is not counted as an integral.
+\cs_new_protected:Npn \__siproc_sum_h:n #1
+  {
+    \tl_set:Nn \l__siproc_chk_tl {#1}
+    \regex_replace_all:nnN { Hz } { } \l__siproc_chk_tl
+    \regex_extract_all:nVN { (\d+(?:\.\d+)?) \s* H } \l__siproc_chk_tl \l__siproc_chk_seq
+    \fp_zero:N \l__siproc_sum_fp
+    \int_step_inline:nnnn { 1 } { 2 } { \seq_count:N \l__siproc_chk_seq }
+      { \fp_add:Nn \l__siproc_sum_fp { \seq_item:Nn \l__siproc_chk_seq { ##1 + 1 } } }
+  }
+
+% Are the shifts in decreasing order?  Only the first offender is reported.
+\cs_new_protected:Npn \__siproc_check_order:n #1
+  {
+    \fp_set:Nn \l__siproc_prev_fp { inf }
+    \bool_set_false:N \l__siproc_warned_bool
+    \seq_map_inline:Nn \l__siproc_pk_seq
+      {
+        \bool_if:NF \l__siproc_warned_bool
+          {
+            \fp_compare:nNnT { ##1 } > { \l__siproc_prev_fp }
+              {
+                \__siproc_warn:nxxxx { order }
+                  { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#1} }
+                  { ##1 } { \fp_to_decimal:N \l__siproc_prev_fp }
+                \bool_set_true:N \l__siproc_warned_bool
+              }
+            \fp_set:Nn \l__siproc_prev_fp { ##1 }
+          }
+      }
+  }
+
+% 1H integrals against the molecular formula
+\cs_new_protected:Npn \__siproc_check_h:n #1
+  {
+    \__siproc_sum_h:n {#1}
+    \fp_compare:nNnT { \l__siproc_sum_fp } > { 0 }
+      {
+        \prop_get:NnNF \l__siproc_count_prop { H } \l__siproc_n_tl
+          { \tl_set:Nn \l__siproc_n_tl { 0 } }
+        \fp_compare:nNnF { \l__siproc_sum_fp } = { \l__siproc_n_tl }
+          {
+            \__siproc_warn:nxxxx { h-count }
+              { \tl_to_str:N \l__siproc_number_tl }
+              { \fp_to_decimal:N \l__siproc_sum_fp }
+              { \tl_to_str:N \l__siproc_cformula_tl }
+              { \l__siproc_n_tl }
+          }
+      }
+  }
+
+% number of 13C signals against the molecular formula
+\cs_new_protected:Npn \__siproc_check_c:
+  {
+    \prop_get:NnNF \l__siproc_count_prop { C } \l__siproc_n_tl
+      { \tl_set:Nn \l__siproc_n_tl { 0 } }
+    \int_compare:nNnT { \seq_count:N \l__siproc_pk_seq } > { \l__siproc_n_tl }
+      {
+        \__siproc_warn:nxxxx { c-count }
+          { \tl_to_str:N \l__siproc_number_tl }
+          { \seq_count:N \l__siproc_pk_seq }
+          { \tl_to_str:N \l__siproc_cformula_tl }
+          { \l__siproc_n_tl }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_check:nn #1#2
+  {
+    \bool_lazy_and:nnT { \l__siproc_checks_bool } { \l__siproc_inside_bool }
+      {
+        \group_begin:
+          \__siproc_peaks:n {#2}
+          \__siproc_check_order:V \l__siproc_base_nuc_tl
+          \tl_if_blank:VF \l__siproc_cformula_tl
+            {
+              \__siproc_load_formula:V \l__siproc_cformula_tl
+              \bool_if:NT \l__siproc_fok_bool
+                {
+                  \str_if_eq:VnT \l__siproc_base_nuc_tl { 1H }
+                    { \__siproc_check_h:n {#2} }
+                  \str_if_eq:VnT \l__siproc_base_nuc_tl { 13C }
+                    { \__siproc_check_c: }
+                }
+            }
+        \group_end:
+      }
+  }
+\cs_generate_variant:Nn \__siproc_check_order:n { V }
+
+% =====================================================================
+%  \nmrline{...} -- a complete NMR line pasted from the spectrometer
+%  software; the manual \HNMR, \CNMR, ... commands work exactly as before
+% =====================================================================
+\NewDocumentCommand \nmrline { m } { \__siproc_nmrline:n {#1} }
+
+\cs_new_protected:Npn \__siproc_nmrline:n #1
+  {
+    \regex_extract_once:nnNTF
+      { \A \s* (\d+[A-Za-z]+(?:\cB..*?\cE.)?) \s* NMR \s* \( ([^()]*) \) (.*) \Z }
+      {#1} \l__siproc_line_seq
+      {
+        \seq_pop_left:NN \l__siproc_line_seq \l__siproc_chk_tl   % whole match
+        \seq_pop_left:NN \l__siproc_line_seq \l__siproc_ln_nuc_tl
+        \seq_pop_left:NN \l__siproc_line_seq \l__siproc_ln_cond_tl
+        \seq_pop_left:NN \l__siproc_line_seq \l__siproc_ln_data_tl
+        % drop everything before the first shift (delta, colon, ...)
+        \regex_replace_once:nnN { \A [^\d\-]* } { } \l__siproc_ln_data_tl
+        % conditions: the item with MHz is the frequency, the next one the
+        % solvent, anything else is extra
+        \seq_set_split:NnV \l__siproc_cond_seq { , } \l__siproc_ln_cond_tl
+        \tl_clear:N \l__siproc_ln_freq_tl
+        \tl_clear:N \l__siproc_ln_solv_tl
+        \tl_clear:N \l__siproc_ln_extra_tl
+        \seq_map_inline:Nn \l__siproc_cond_seq
+          {
+            \tl_set:Nn \l__siproc_chk_tl {##1}
+            \tl_trim_spaces:N \l__siproc_chk_tl
+            \tl_if_empty:NF \l__siproc_chk_tl
+              {
+                \regex_match:nVTF { MHz } \l__siproc_chk_tl
+                  {
+                    \regex_replace_all:nnN { \s* MHz \s* } { } \l__siproc_chk_tl
+                    \tl_set_eq:NN \l__siproc_ln_freq_tl \l__siproc_chk_tl
+                  }
+                  {
+                    \tl_if_empty:NTF \l__siproc_ln_solv_tl
+                      { \tl_set_eq:NN \l__siproc_ln_solv_tl \l__siproc_chk_tl }
+                      {
+                        \tl_if_empty:NF \l__siproc_ln_extra_tl
+                          { \tl_put_right:Nn \l__siproc_ln_extra_tl { , ~ } }
+                        \tl_put_right:NV \l__siproc_ln_extra_tl \l__siproc_chk_tl
+                      }
+                  }
+              }
+          }
+        \__siproc_nmr:VVVVV \l__siproc_ln_nuc_tl \l__siproc_ln_freq_tl
+          \l__siproc_ln_solv_tl \l__siproc_ln_extra_tl \l__siproc_ln_data_tl
+      }
+      {
+        \__siproc_warn:nxxx { nmrline }
+          { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#1} } { }
+        \__siproc_item:n {#1}
+      }
+  }
+
+\endinput

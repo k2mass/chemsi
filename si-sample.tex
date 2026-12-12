@@ -1,0 +1,508 @@
+% =====================================================================
+%  si-sample.tex -- sample document for sirecept.sty
+%  Compile with pdflatex twice (on Overleaf: pdfLaTeX), because of the
+%  table of contents and the \cmpd{} / \procref{} cross-references.
+%  NOTE: all spectroscopic and analytical data below are illustrative,
+%  not real measurements.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                 % Times-like font (typical for SI)
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{array,longtable,booktabs} % only for the reference tables
+
+% --- the package -----------------------------------------------------
+% options: runin (all data in one paragraph) -- optional
+% the structure goes to the LEFT by default; right: \siprocsetup{side=right}
+\usepackage{siproc}
+\siprocsetup{
+  imagedir = images/,          % images are looked up here as <number>.pdf/.png
+  imagewidth  = 0.34\linewidth,  % maximum width of a wrapped structure
+  toc,                   % every compound goes into the table of contents
+}
+\usepackage[hidelinks]{hyperref}       % makes \cmpd{} and \procref{} clickable
+
+% column type for the reference tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\tableofcontents
+
+% =====================================================================
+\section{Quick reference: what you type and what you get}
+% Every command is shown once together with its output. Inside a compound
+% environment these data lines are collected below the procedure and the
+% full stops / semicolons are added automatically.
+% =====================================================================
+{\small
+\begin{longtable}{@{}L{0.46\linewidth}@{\hspace{0.03\linewidth}}L{0.51\linewidth}@{}}
+\toprule
+\textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textit{NMR}} \\[2pt]
+\verb|\HNMR{400}{CDCl3}{7.26 (d, J=8.5Hz,|\newline
+\verb|  2H), 7.30-7.25 (m, 3H)}|
+  & \HNMR{400}{CDCl3}{7.26 (d, J=8.5Hz, 2H), 7.30-7.25 (m, 3H)} \\
+\verb|\CNMR{101}{CDCl3}{129.7 (q, 2J_{CF} =|\newline
+\verb|  32.4 Hz), 124.2 (q, 1JCF = 272 Hz)}|
+  & \CNMR{101}{CDCl3}{129.7 (q, 2J_{CF} = 32.4 Hz), 124.2 (q, 1JCF = 272 Hz)} \\
+\verb|\FNMR{376}{CDCl3}{-62.4 (s)}|
+  & \FNMR{376}{CDCl3}{-62.4 (s)} \\
+\verb|\NMR{31P{1H}}{162}{CDCl3}{26.4 (s)}|
+  & \NMR{31P{1H}}{162}{CDCl3}{26.4 (s)} \\
+\verb|\NMR[298 K]{11B}{128}{DMSO-d6}{30.1}|
+  & \NMR[298 K]{11B}{128}{DMSO-d6}{30.1} \\[4pt]
+\multicolumn{2}{@{}l}{\textit{The same line pasted whole from the spectrometer software}} \\[2pt]
+\verb|\nmrline{1H NMR (400 MHz, CDCl3)|\newline
+\verb|  \delta 7.26 (d, J=8.5Hz, 2H)}|
+  & \nmrline{1H NMR (400 MHz, CDCl3) $\delta$ 7.26 (d, J=8.5Hz, 2H)} \\
+\verb|\nmrline{13C NMR (101 MHz, DMSO-d6,|\newline
+\verb|  298 K): 164.6, 139.0, 120.5}|
+  & \nmrline{13C NMR (101 MHz, DMSO-d6, 298 K): 164.6, 139.0, 120.5} \\[4pt]
+\multicolumn{2}{@{}l}{\textit{HRMS (the calculated m/z is computed from the neutral formula)}} \\[2pt]
+\verb|\HRMS{C13H10BrNO}{}{276.0022}|
+  & \HRMS{C13H10BrNO}{}{276.0022} \\
+\verb|\HRMS[M+Na]{C9H9F3O}{}{213.0495}|
+  & \HRMS[M+Na]{C9H9F3O}{}{213.0495} \\
+\verb|\HRMS[M-H]{C8H5F3O2}{}{189.0166}|
+  & \HRMS[M-H]{C8H5F3O2}{}{189.0166} \\
+\verb|\HRMS[ion=M+., ionization=EI]|\newline
+\verb|  {C11H14Si}{}{174.0861}|
+  & \HRMS[ion=M+., ionization=EI]{C11H14Si}{}{174.0861} \\
+\verb|\HRMS[{[M+2H]2+}]{C20H30N2}{}{150.1279}|
+  & \HRMS[{[M+2H]2+}]{C20H30N2}{}{150.1279} \\
+\verb|\HRMS{C13H10BrNO}{276.0019}{276.0022}|\newline
+\textit{(a value you give is checked against the formula)}
+  & \HRMS{C13H10BrNO}{276.0019}{276.0022} \\[4pt]
+\multicolumn{2}{@{}l}{\textit{Other characterisation data}} \\[2pt]
+\verb|\EA[C13H10BrNO]{C 56.40, H 3.71, N 5.01}|
+  & \EA[C13H10BrNO]{C 56.40, H 3.71, N 5.01} \\
+\verb|\Rf{0.32}{hexane/EtOAc 4:1}|
+  & \Rf{0.32}{hexane/EtOAc 4:1} \\
+\verb|\MP[lit. 204-205 °C]{203-205}|
+  & \MP[lit. 204-205 °C]{203-205} \\
+\verb|\IR[ATR]{3345, 2977, 1684}|
+  & \IR[ATR]{3345, 2977, 1684} \\
+\verb|\alphaD{-41.2}{1.0}{CHCl3}|
+  & \alphaD{-41.2}{1.0}{CHCl3} \\
+\verb|\HPLC[areas={98.0, 2.0}]{Chiralcel|\newline
+\verb|  OD-H}{hexane/i-PrOH 95:5}{1.0}{220}|\newline
+\verb|  {9.8}{11.2}|
+  & \HPLC[areas={98.0, 2.0}]{Chiralcel OD-H}{hexane/\textit{i}-PrOH 95:5}{1.0}{220}{9.8}{11.2} \\
+\verb|\HPLC[ee=94, major=1]{Chiralcel OJ-H}|\newline
+\verb|  {hexane/i-PrOH 99:1}{0.5}{254}|\newline
+\verb|  {14.2}{16.8}|
+  & \HPLC[ee=94, major=1]{Chiralcel OJ-H}{hexane/\textit{i}-PrOH 99:1}{0.5}{254}{14.2}{16.8} \\
+\verb|\known[\textsuperscript{12}]|
+  & \known[\textsuperscript{12}] \\
+\verb|\dataline{dr > 20:1 (crude 1H NMR)}|
+  & \dataline{dr > 20:1 (crude \textsuperscript{1}H NMR)} \\
+\end{longtable}
+}
+{\small
+\begin{longtable}{@{}L{0.46\linewidth}@{\hspace{0.03\linewidth}}L{0.51\linewidth}@{}}
+\toprule
+\textbf{Input} & \textbf{Output} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textit{Amounts (the first absolute amount, here 1.00 mmol, is the limiting reagent)}} \\[2pt]
+\verb|\reagent{C7H5BrO2}{1.00 mmol}|
+  & \reagent{C7H5BrO2}{1.00 mmol} \\
+\verb|\reagent{C7H5BrO2}{201 mg}|
+  & \reagent{C7H5BrO2}{201 mg} \\
+\verb|\reagent[d=1.022]{C6H7N}{1.1}|
+  & \reagent[d=1.022]{C6H7N}{1.1} \\
+\verb|\reagent[d=1.022, equiv]{C6H7N}{1.1}|
+  & \reagent[d=1.022, equiv]{C6H7N}{1.1} \\
+\verb|\reagent[c=2]{C2H7N}{1.5}|\newline
+\textit{(2 M solution)}
+  & \reagent[c=2]{C2H7N}{1.5} \\
+\verb|\reagent{C72H60P4Pd}{3 mol\%}|
+  & \reagent{C72H60P4Pd}{3 mol\%} \\
+\verb|\reagent[M=40.0]{NaH}{1.2}|\newline
+\textit{(M given by hand)}
+  & \reagent[M=40.0]{NaH}{1.2} \\
+\verb|\reagent[d=0.775]{C6H16N2}{0.03}|
+  & \reagent[d=0.775]{C6H16N2}{0.03} \\
+\verb|\reagent[parens=false]{K2CO3}{2.0}|
+  & \reagent[parens=false]{K2CO3}{2.0} \\[4pt]
+\multicolumn{2}{@{}l}{\textit{Yield (the product formula comes from formula= of the compound)}} \\[2pt]
+\verb|\yield{235}|
+  & \yield[formula=C13H10BrNO]{235} \\
+\verb|\yield*{235}|
+  & \yield*[formula=C13H10BrNO]{235} \\
+\verb|\yield{0.190 g}|
+  & \yield[formula=C7H5BrO2]{0.190 g} \\
+\verb|\yield[ratio=0.5]{96}|\newline
+\textit{(two substrate molecules per product)}
+  & \yield[formula=C16H10, ratio=0.5]{96} \\[4pt]
+\multicolumn{2}{@{}l}{\textit{Running text}} \\[2pt]
+\verb|\chem{CH2Cl2}, \chem{DMSO-d6},|\newline
+\verb|  \chem{NH4+}|
+  & \chem{CH2Cl2}, \chem{DMSO-d6}, \chem{NH4+} \\
+\verb|\cname{tert-butyl|\newline
+\verb|  N-benzylcarbamate}|
+  & \cname{tert-butyl N-benzylcarbamate} \\
+\verb|\cname{(1R,2S)-2-amino-1-|\newline
+\verb|  phenylpropan-1-ol}|
+  & \cname{(1R,2S)-2-amino-1-phenylpropan-1-ol} \\
+\verb|\cname{1-benzyl-1H-indole}|\newline
+\verb|\cname{p-xylene}|
+  & \cname{1-benzyl-1H-indole}, \cname{p-xylene} \\
+\verb|\cmpd{3a}, \procref{A}|
+  & \cmpd{3a}, \procref{A} \\
+\end{longtable}
+}
+
+% =====================================================================
+\section{Overview of the examples}
+% =====================================================================
+{\small
+\begin{longtable}{@{}l@{\hspace{1em}} L{0.79\linewidth}@{}}
+\toprule
+\textbf{No.} & \textbf{What the example shows} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\procref{C} & reaction scheme above a general procedure (\texttt{image=gp-c}) \\
+\cmpd{3a} & image found automatically (\texttt{images/3a.pdf}); \verb|\reagent| with density; \verb|\yield|; \verb|\HRMS| and \verb|\EA| from \texttt{formula=} \\
+\cmpd{4b} & \verb|\procref|; catalyst in mol\% as a solution (\texttt{c=}); \texttt{equiv}; chiral HPLC with ee from the peak areas; \textsuperscript{19}F~NMR; optical rotation; Na adduct \\
+\cmpd{5c} & data in one paragraph (\texttt{data=runin}); \verb|\known|; IR; carelessly typed NMR data tidied up \\
+\cmpd{7} & a large structure centred above the procedure automatically \\
+\cmpd{8} & general procedure with a scheme; Pd catalyst in mol\% from its formula; APCI; EA; melting point with literature value \\
+\cmpd{9} & gram scale; \textsuperscript{31}P\{\textsuperscript{1}H\}~NMR; $J_\mathrm{HP}$ and $J_\mathrm{CP}$ couplings; IR of a neat oil \\
+\cmpd{10} & no structure image (\texttt{image=none}); [M~$-$~H]$^-$ ion; \textsuperscript{19}F~NMR; known compound \\
+\cmpd{11} & stereodescriptors in the name; limiting reagent set with \texttt{mmol=}; \texttt{M=} for a catalyst; HPLC with a given ee; \verb|\dataline| for the dr \\
+\cmpd{12} & 1\textit{H}- in the name; image file found automatically; NaH with \texttt{M=}; EA with nitrogen \\
+\cmpd{13} & structure on the right (\texttt{side=right}); \textsuperscript{29}Si~NMR; EI with a radical cation; two catalysts in mol\% \\
+\cmpd{14} & homocoupling yield (\texttt{ratio=0.5}); volume in \textmu L; EA without nitrogen \\
+\cmpd{6} & equivalents printed for every reagent (\texttt{showequiv}); a reagent as a solution of known molarity (\texttt{c=}); EA \\
+\cmpd{15} & three reagents in sequence; running data paragraph; known compound with a reference \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Shown by the document as a whole}} \\
+& \verb|\nmrline| in \cmpd{8} and \cmpd{12}: the NMR line pasted in one piece \\
+& the consistency checks run on every compound; they write to the \texttt{.log} only \\
+\end{longtable}
+}
+
+% =====================================================================
+\section{General procedures}
+% A general procedure gets a heading, a label and a TOC entry; refer to it
+% with \procref{A}. A reaction scheme can be added with [image=file].
+% =====================================================================
+\begin{procedure}{A}{Amide coupling with EDC/HOBt}
+To a solution of the carboxylic acid (1.0~equiv) in dry \chem{CH2Cl2}
+(0.2~M) were added EDC·HCl (1.2~equiv), HOBt (1.2~equiv) and the amine
+(1.1--1.5~equiv) at 0~°C. The mixture was stirred at room temperature for
+12~h, washed with saturated aqueous \chem{NaHCO3} and brine, dried over
+\chem{Na2SO4} and concentrated. The crude product was purified by flash
+column chromatography.
+\end{procedure}
+
+\begin{procedure}{B}{CBS reduction of aryl ketones}
+A solution of the (\textit{S})-Me-CBS catalyst (1~M in toluene, 10~mol\%)
+in dry THF was cooled to $-$20~°C, and \chem{BH3}·\chem{SMe2} (1.2~equiv)
+was added, followed by the slow addition of the ketone (1.0~equiv) in THF
+over 1~h. After 2~h, the reaction was quenched with MeOH, concentrated and
+purified by flash column chromatography.
+\end{procedure}
+
+\begin{procedure}[image=gp-c]{C}{Suzuki--Miyaura coupling}
+A Schlenk tube was charged with the aryl bromide (1.0~equiv), the
+arylboronic acid (1.2~equiv), \chem{K2CO3} (2.0~equiv) and
+Pd(\chem{PPh3})\textsubscript{4} (3~mol\%). The tube was evacuated and
+backfilled with argon three times, degassed 1,4-dioxane/\chem{H2O} (4:1,
+0.2~M) was added, and the mixture was stirred at 90~°C for 12~h. After
+cooling, the mixture was diluted with EtOAc, washed with water and brine,
+dried over \chem{Na2SO4}, concentrated and purified by flash column
+chromatography.
+\end{procedure}
+
+% =====================================================================
+\section{Synthetic procedures}
+% =====================================================================
+% ---------------------------------------------------------------------
+% 1. The simplest case: the image is images/3a.pdf (named after the
+%    compound number), so no image has to be given.
+%    formula= is the molecular formula of the product: \yield, \HRMS{}
+%    and \EA all use it.
+%    \reagent{formula}{amount}: the first absolute amount (here 1.00 mmol)
+%    is the limiting reagent; plain numbers are equivalents. With d=
+%    (density) a volume is printed.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+To a stirred solution of 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol}
+in dry \chem{CH2Cl2} (5~mL) were added oxalyl chloride
+\reagent[d=1.48]{C2Cl2O2}{1.2} and one drop of DMF at 0~°C. The mixture was
+stirred at room temperature for 2~h and then concentrated under reduced
+pressure. The crude acid chloride was redissolved in \chem{CH2Cl2} (5~mL),
+and aniline \reagent[d=1.022]{C6H7N}{1.1} and \chem{Et3N}
+\reagent[d=0.726]{C6H15N}{1.5} were added dropwise at 0~°C. After stirring
+for 3~h at room temperature, the reaction was quenched with saturated
+aqueous \chem{NaHCO3} (5~mL) and extracted with \chem{CH2Cl2}
+(3 × 10~mL). The combined organic layers were dried over \chem{Na2SO4},
+filtered and concentrated. Purification by flash column chromatography
+(hexane/EtOAc 4:1) afforded \cmpd{3a} as a white solid \yield{235}.
+\Rf{0.32}{hexane/EtOAc 4:1}
+\MP{203-205}
+\HNMR{400}{DMSO-d6}{10.27 (s, 1H), 7.91 (d, J = 8.6 Hz, 2H), 7.77 (d, J = 7.8 Hz, 2H), 7.74 (d, J = 8.6 Hz, 2H), 7.36 (t, J = 7.9 Hz, 2H), 7.11 (t, J = 7.4 Hz, 1H)}
+\CNMR{101}{DMSO-d6}{164.6, 139.0, 134.1, 131.4, 129.8, 128.7, 125.2, 123.9, 120.5}
+\HRMS{}{}{276.0022}
+\EA{C 56.40, H 3.71, N 5.01}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 4b: general procedure reference, catalyst in mol% given as a solution
+%    (c = molarity), equivalents printed (equiv), chiral HPLC with the ee
+%    computed from the peak areas, 19F NMR, optical rotation, Na adduct.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C9H9F3O]{4b}{(S)-1-[4-(Trifluoromethyl)phenyl]ethan-1-ol}
+Following \procref{B}, 4'-(trifluoromethyl)acetophenone
+\reagent{C9H7F3O}{1.00 mmol} was reduced with the (\textit{S})-Me-CBS
+catalyst \reagent[c=1.0]{C18H20BNO}{10 mol\%} and \chem{BH3}·\chem{SMe2}
+\reagent[d=0.801, equiv]{C2H9BS}{1.2} in THF at $-$20~°C. Purification by
+flash column chromatography (hexane/EtOAc 5:1) afforded \cmpd{4b} as a
+colourless oil \yield{175}.
+\Rf{0.30}{hexane/EtOAc 5:1}
+\alphaD{-41.2}{1.0}{CHCl3}
+\HPLC[areas={98.0, 2.0}]{Chiralcel OD-H}{hexane/\textit{i}-PrOH 95:5}{1.0}{220}{9.8}{11.2}
+\HNMR{400}{CDCl3}{7.60 (d, J = 8.1 Hz, 2H), 7.48 (d, J = 8.1 Hz, 2H), 4.96 (q, J = 6.5 Hz, 1H), 1.98 (br s, 1H), 1.50 (d, J = 6.5 Hz, 3H)}
+\CNMR{101}{CDCl3}{149.7, 129.7 (q, 2J_{CF} = 32.4 Hz), 125.7, 125.5 (q, 3JCF = 3.8 Hz), 124.2 (q, 1J(C,F) = 272.0 Hz), 69.8, 25.4}
+\FNMR{376}{CDCl3}{-62.4 (s)}
+\HRMS[M+Na]{}{}{213.0495}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 3. Data in one running paragraph (data=runin), known compound
+%    (\known, optionally \known[\cite{key}]). The NMR data were typed
+%    "carelessly" on purpose (J=5.6Hz, 7.35-7.24): the package fixes them.
+% ---------------------------------------------------------------------
+\begin{compound}[data=runin, formula=C12H17NO2]{5c}{tert-Butyl N-benzylcarbamate}
+Benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} was dissolved in
+\chem{CH2Cl2} (4~mL), and a solution of \chem{Boc2O}
+\reagent{C10H18O5}{1.1} in \chem{CH2Cl2} (1~mL) was added at 0~°C. The
+mixture was stirred at room temperature for 4~h and concentrated. Flash
+column chromatography (hexane/EtOAc 9:1) gave \cmpd{5c} as a white solid
+\yield{199}.
+\MP{55-57}
+\IR[ATR]{3345, 2977, 1684, 1522, 1249, 1167}
+\HNMR{400}{CDCl3}{7.35-7.24 (m, 5H), 4.86 (br s, 1H), 4.32 (d, J=5.6Hz, 2H), 1.46 (s, 9H)}
+\CNMR{101}{CDCl3}{155.9, 139.0, 128.6, 127.5, 127.3, 79.5, 44.7, 28.4}
+\HRMS[M+Na]{C12H17NO2}{230.1151}{230.1148}
+\known
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 4. A LARGE structure: it would have to be shrunk far below minscale to
+%    fit next to the text, so it is automatically centred above the
+%    procedure (place=auto). Force it with place=above or
+%    place=wrap.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C19H27N3O6]{7}{Methyl (tert-butoxycarbonyl)phenylalanylglycylglycinate}
+Prepared according to \procref{A} from Boc-Phe-OH
+\reagent{C14H19NO4}{0.50 mmol} and H-Gly-Gly-OMe·HCl
+\reagent{C5H11ClN2O3}{1.1}, using \chem{Et3N} \reagent[d=0.726]{C6H15N}{2.0}
+as the base. Flash column chromatography (\chem{CH2Cl2}/MeOH 20:1) gave
+\cmpd{7} as a white foam \yield{171}.
+\Rf{0.28}{\chem{CH2Cl2}/MeOH 20:1}
+\HNMR{400}{CDCl3}{7.32-7.18 (m, 5H), 6.95 (br t, J = 5.2 Hz, 1H), 6.70 (br t, J = 5.4 Hz, 1H), 5.12 (br d, J = 7.6 Hz, 1H), 4.38 (m, 1H), 4.05-3.88 (m, 4H), 3.74 (s, 3H), 3.10 (dd, J = 13.9, 6.4 Hz, 1H), 3.02 (dd, J = 13.9, 7.8 Hz, 1H), 1.38 (s, 9H)}
+\HRMS{}{}{394.1970}
+\end{compound}
+
+
+% ---------------------------------------------------------------------
+% 8: image file images/8.pdf, general procedure with a scheme, Pd catalyst
+%    amount computed from its own formula, APCI ionisation, elemental
+%    analysis, melting point with a literature value. The NMR data are
+%    given with \nmrline, i.e. pasted in one piece from the spectrometer
+%    software; the manual \HNMR / \CNMR form works just as well.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C13H12O]{8}{4-Methoxy-1,1'-biphenyl}
+Following \procref{C}, 4-bromoanisole \reagent[d=1.494]{C7H7BrO}{1.00 mmol},
+phenylboronic acid \reagent{C6H7BO2}{1.2}, \chem{K2CO3}
+\reagent{K2CO3}{2.0} and Pd(\chem{PPh3})\textsubscript{4}
+\reagent{C72H60P4Pd}{3 mol\%} were stirred in 1,4-dioxane/\chem{H2O}
+(4:1, 5~mL) at 90~°C for 12~h. Flash column chromatography
+(hexane/EtOAc 50:1) gave \cmpd{8} as a white solid \yield{168}.
+\Rf{0.45}{hexane/EtOAc 20:1}
+\MP[lit. 86-88 °C]{85-87}
+\nmrline{1H NMR (400 MHz, CDCl3) $\delta$ 7.56-7.51 (m, 4H), 7.41 (t, J = 7.7 Hz, 2H), 7.30 (t, J = 7.4 Hz, 1H), 6.98 (d, J = 8.8 Hz, 2H), 3.85 (s, 3H)}
+\nmrline{13C NMR (101 MHz, CDCl3) $\delta$ 159.2, 140.9, 133.8, 128.8, 128.2, 126.8, 126.7, 114.3, 55.4}
+\HRMS[ion=M+H, ionization=APCI]{}{}{185.0959}
+\EA{C 84.61, H 6.60}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 9: gram scale (the product mass is given in g, the yield still comes
+%    out right), 31P{1H} NMR through the generic \NMR command, J(H,P) and
+%    J(C,P) couplings, IR of a neat oil.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C11H17O3P]{9}{Diethyl benzylphosphonate}
+A mixture of benzyl bromide \reagent[d=1.438]{C7H7Br}{10.0 mmol} and
+triethyl phosphite \reagent[d=0.969]{C6H15O3P}{1.2} was heated at 150~°C
+for 4~h, while the ethyl bromide formed was distilled off. Kugelrohr
+distillation (0.1~mbar, 110~°C) gave \cmpd{9} as a colourless oil
+\yield{2.05 g}.
+\Rf{0.25}{hexane/EtOAc 1:1}
+\IR[neat]{2982, 1248, 1051, 1025, 960}
+\HNMR{400}{CDCl3}{7.33-7.22 (m, 5H), 4.05-3.95 (m, 4H), 3.14 (d, 2J_{HP} = 21.6 Hz, 2H), 1.23 (t, J = 7.1 Hz, 6H)}
+\CNMR{101}{CDCl3}{131.7 (d, 2J_{CP} = 9.1 Hz), 129.8 (d, 3JCP = 6.6 Hz), 128.5 (d, 4JCP = 3.0 Hz), 126.8 (d, 5JCP = 3.5 Hz), 62.1 (d, 2JCP = 6.7 Hz), 33.6 (d, 1JCP = 138.3 Hz), 16.3 (d, 3JCP = 6.0 Hz)}
+\NMR{31P{1H}}{162}{CDCl3}{26.4 (s)}
+\HRMS{}{}{229.0985}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 10: no structure image (image=none), deprotonated [M - H]- ion,
+%     19F NMR, known compound with a reference.
+% ---------------------------------------------------------------------
+\begin{compound}[image=none, formula=C8H7FO2]{10}{2-Fluoro-4-methylbenzoic acid}
+Methyl 2-fluoro-4-methylbenzoate \reagent{C9H9FO2}{1.00 mmol} was
+dissolved in THF/\chem{H2O} (3:1, 4~mL), and LiOH·\chem{H2O}
+\reagent{LiH3O2}{2.0} was added in one portion. After stirring at room
+temperature for 6~h, the mixture was acidified to pH~2 with 1~M aqueous
+HCl and extracted with EtOAc (3 × 10~mL). The combined organic layers
+were dried over \chem{Na2SO4} and concentrated to give \cmpd{10} as a
+white solid \yield{139} without further purification.
+\MP{176-178}
+\HNMR{400}{DMSO-d6}{12.93 (br s, 1H), 7.78 (t, J = 7.9 Hz, 1H), 7.18 (d, J = 8.0 Hz, 1H), 7.11 (d, J = 11.9 Hz, 1H), 2.36 (s, 3H)}
+\CNMR{101}{DMSO-d6}{165.3 (d, 3J_{CF} = 3.6 Hz), 161.5 (d, 1J_{CF} = 255.6 Hz), 146.4 (d, 3J_{CF} = 8.9 Hz), 131.9, 125.6, 117.2 (d, 4J_{CF} = 3.0 Hz), 116.5 (d, 2J_{CF} = 24.5 Hz), 21.2}
+\FNMR{376}{DMSO-d6}{-110.8 (s)}
+\HRMS[ion=M-H, ionization=ESI]{}{}{153.0356}
+\known[\textsuperscript{23}]
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 11: stereodescriptors in the name, limiting reagent set with mmol=
+%     (it is only mentioned at the end of the text), M= for a catalyst
+%     whose formula is awkward, HPLC with a given ee, \dataline for the dr.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C12H14O2, mmol=1.00]{11}{Ethyl (1R,2R)-2-phenylcyclopropane-1-carboxylate}
+Styrene \reagent[d=0.906]{C8H8}{5.0} and the chiral dirhodium catalyst
+\reagent[M=441.99]{Rh2L4}{1 mol\%} were dissolved in dry \chem{CH2Cl2}
+(5~mL) under argon. A solution of ethyl diazoacetate
+\reagent[d=1.085]{C4H6N2O2}{1.00 mmol} in \chem{CH2Cl2} (5~mL) was added
+over 4~h by syringe pump at 0~°C. After stirring for a further 1~h, the
+mixture was concentrated and purified by flash column chromatography
+(hexane/EtOAc 40:1) to give \cmpd{11} as a colourless oil \yield{160}.
+\Rf{0.38}{hexane/EtOAc 20:1}
+\alphaD{+312}{1.1}{CHCl3}
+\dataline{dr > 20:1 (\textit{trans}:\textit{cis}, crude \textsuperscript{1}H NMR)}
+\HPLC[ee=94, major=1]{Chiralcel OJ-H}{hexane/\textit{i}-PrOH 99:1}{0.5}{254}{14.2}{16.8}
+\HNMR{400}{CDCl3}{7.30-7.24 (m, 2H), 7.21-7.16 (m, 1H), 7.11-7.07 (m, 2H), 4.17 (q, J = 7.1 Hz, 2H), 2.51 (ddd, J = 9.3, 6.5, 4.2 Hz, 1H), 1.90 (ddd, J = 8.5, 5.3, 4.2 Hz, 1H), 1.60 (ddd, J = 9.3, 5.3, 4.6 Hz, 1H), 1.29 (t, J = 7.1 Hz, 3H), 1.26 (ddd, J = 8.5, 6.5, 4.6 Hz, 1H)}
+\CNMR{101}{CDCl3}{173.4, 140.2, 128.5, 126.6, 126.2, 60.7, 26.2, 24.2, 17.1, 14.3}
+\HRMS[M+Na]{}{}{213.0882}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 12: 1H- in the name is italicised automatically, image file found
+%     automatically (images/12.pdf), NaH dispersion weighed in with M=,
+%     elemental analysis including nitrogen. NaH is mentioned before the
+%     limiting reagent, so the scale is given in the options (mmol=1.00).
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C16H13NO, mmol=1.00]{12}{1-Benzyl-1H-indole-3-carbaldehyde}
+A suspension of NaH (60\% dispersion in mineral oil)
+\reagent[M=40.0]{NaH}{1.2} in dry DMF (5~mL) was cooled to 0~°C, and
+indole-3-carbaldehyde \reagent{C9H7NO}{1.00 mmol} was added in small
+portions. After stirring for 30~min, benzyl bromide
+\reagent[d=1.438]{C7H7Br}{1.2} was added dropwise, and the mixture was
+stirred at room temperature for 3~h. The reaction was quenched with
+water (20~mL), and the precipitate was collected by filtration and
+recrystallised from EtOH to give \cmpd{12} as an off-white solid
+\yield{212}.
+\Rf{0.30}{hexane/EtOAc 2:1}
+\MP{98-100}
+\nmrline{1H NMR (400 MHz, CDCl3): 9.99 (s, 1H), 8.34-8.29 (m, 1H), 7.72 (s, 1H), 7.37-7.26 (m, 6H), 7.17-7.13 (m, 2H), 5.36 (s, 2H)}
+\CNMR{101}{CDCl3}{184.5, 140.1, 137.5, 135.3, 129.2, 128.4, 127.1, 125.1, 124.0, 123.0, 122.1, 118.2, 110.4, 50.9}
+\HRMS{}{}{236.1067}
+\EA{C 81.59, H 5.62, N 5.88}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 13: structure on the right (side=right), 29Si NMR, EI ionisation with a
+%     radical cation (ion=M+.), two catalysts given in mol%.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C11H14Si, side=right]{13}{Trimethyl(phenylethynyl)silane}
+Iodobenzene \reagent[d=1.823]{C6H5I}{1.00 mmol},
+Pd(\chem{PPh3})\textsubscript{2}\chem{Cl2}
+\reagent{C36H30Cl2P2Pd}{2 mol\%} and CuI \reagent{CuI}{4 mol\%} were
+placed in a Schlenk tube under argon, and dry \chem{Et3N} (4~mL) was
+added. Trimethylsilylacetylene \reagent[d=0.695]{C5H10Si}{1.2} was added
+dropwise, and the mixture was stirred at room temperature for 6~h. The
+suspension was filtered through a short plug of Celite, concentrated and
+purified by flash column chromatography (hexane) to give \cmpd{13} as a
+pale yellow oil \yield{157}.
+\Rf{0.75}{hexane}
+\HNMR{400}{CDCl3}{7.49-7.44 (m, 2H), 7.33-7.28 (m, 3H), 0.26 (s, 9H)}
+\CNMR{101}{CDCl3}{132.1, 128.6, 128.3, 123.2, 105.2, 94.1, 0.1}
+\NMR{29Si{1H}}{79}{CDCl3}{-17.8 (s)}
+\HRMS[ion=M+., ionization=EI]{}{}{174.0857}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 14: homocoupling, so two substrate molecules give one product: the
+%     yield is corrected with ratio=0.5. A small volume is printed in
+%     microlitres, and the elemental analysis has no nitrogen.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C16H10, data=runin]{14}{1,4-Diphenylbuta-1,3-diyne}
+Phenylacetylene \reagent[d=0.930]{C8H6}{1.00 mmol}, CuI
+\reagent{CuI}{10 mol\%} and TMEDA \reagent[d=0.775]{C6H16N2}{20 mol\%}
+were stirred in acetone (5~mL) under an oxygen atmosphere (balloon) at
+room temperature for 8~h. The mixture was filtered through silica gel,
+concentrated and recrystallised from EtOH to give \cmpd{14} as colourless
+needles \yield[ratio=0.5]{96}.
+\Rf{0.70}{hexane}
+\MP{86-88}
+\HNMR{400}{CDCl3}{7.56-7.51 (m, 4H), 7.39-7.31 (m, 6H)}
+\CNMR{101}{CDCl3}{132.6, 129.3, 128.6, 121.8, 81.6, 74.0}
+\HRMS[ion=M+., ionization=EI]{}{}{202.0774}
+\EA{C 94.95, H 5.02}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 6: equivalents printed for every reagent (showequiv), a reagent given
+%    as a solution of known molarity (c=), elemental analysis.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C12H15NO2, showequiv]{6}{(E)-3-(4-Methoxyphenyl)-N,N-dimethylacrylamide}
+Following \procref{A}, 4-methoxycinnamic acid \reagent{C10H10O3}{1.00 mmol},
+EDC·HCl \reagent{C8H18ClN3}{1.2}, HOBt \reagent{C6H5N3O}{1.2} and
+dimethylamine \reagent[c=2]{C2H7N}{1.5} were stirred in \chem{CH2Cl2}
+(5~mL) at room temperature for 12~h. Flash column chromatography
+(hexane/EtOAc 1:1) gave \cmpd{6} as white crystals \yield{176}.
+\Rf{0.25}{hexane/EtOAc 1:1}
+\MP{98-100}
+\HNMR{500}{CDCl3}{7.66 (d, J = 15.4 Hz, 1H), 7.48 (d, J = 8.7 Hz, 2H), 6.89 (d, J = 8.7 Hz, 2H), 6.79 (d, J = 15.4 Hz, 1H), 3.83 (s, 3H), 3.17 (s, 3H), 3.06 (s, 3H)}
+\CNMR{126}{CDCl3}{166.9, 160.8, 142.2, 129.4, 128.2, 114.6, 114.3, 55.4, 37.4, 35.9}
+\HRMS{}{}{206.1174}
+\EA{C 70.05, H 7.41, N 6.79}
+\end{compound}
+
+% ---------------------------------------------------------------------
+% 15: data in one running paragraph, known compound with a reference,
+%     three reagents added in sequence.
+% ---------------------------------------------------------------------
+\begin{compound}[formula=C9H11NO, data=runin]{15}{N-Benzylacetamide}
+To a solution of benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} in dry
+\chem{CH2Cl2} (5~mL) at 0~°C were added \chem{Et3N}
+\reagent[d=0.726]{C6H15N}{1.5} and, dropwise, acetic anhydride
+\reagent[d=1.082]{C4H6O3}{1.2}. The mixture was stirred at room
+temperature for 2~h, washed with 1~M aqueous HCl and saturated aqueous
+\chem{NaHCO3}, dried over \chem{Na2SO4} and concentrated to give
+\cmpd{15} as a white solid \yield{134} without further purification.
+\Rf{0.20}{hexane/EtOAc 1:2}
+\MP{60-62}
+\HNMR{400}{CDCl3}{7.36-7.26 (m, 5H), 5.78 (br s, 1H), 4.42 (d, J = 5.7 Hz, 2H), 2.02 (s, 3H)}
+\CNMR{101}{CDCl3}{170.1, 138.3, 128.8, 127.9, 127.6, 43.8, 23.3}
+\HRMS{}{}{150.0911}
+\known[\textsuperscript{31}]
+\end{compound}
+
+\end{document}
