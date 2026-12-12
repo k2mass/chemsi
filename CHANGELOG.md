@@ -4,6 +4,35 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [semantic versioning](https://semver.org/).
 
+## [6.1] - 2026-12-12
+
+### Added
+- `appendix` as a second name for the `si` series, for theses where that
+  series is the appendix rather than a supporting information file. With
+  `siformat={A#1}` it prints A1, A2, A3 ...
+
+## [6.0] - 2026-12-12
+
+### Changed
+- **Numbering is now automatic by default.** The first argument of the
+  `compound` environment is a key of your own and the package hands out the
+  numbers; `numbering=manual` restores the previous behaviour, where that
+  argument was printed as it stood.
+- Structure images are therefore looked up as `images/<key>.pdf`.
+- The sample document uses keys throughout.
+
+## [5.3] - 2026-12-12
+
+### Added
+- Families of compounds: `family=<name>` makes a set of compounds share one
+  number of the series and be lettered 3a, 3b, 3c … in the order they appear.
+  A family keeps its number, so a member added later continues the letters
+  instead of starting a new number.
+- `\cmpds{key1, key2, ...}` refers to several compounds at once, sorted by the
+  numbers the package handed out and with consecutive ones collapsed into
+  ranges: `1-3, 5-7`, `3a-c, 3g`, `6a-b, 7f-g`. The order they are typed in
+  makes no difference. `rangemin` sets the shortest run written as a range.
+
 ## [5.2] - 2026-12-12
 
 ### Added

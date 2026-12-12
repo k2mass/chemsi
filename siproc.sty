@@ -1,7 +1,7 @@
 %% =====================================================================
 %%  siproc.sty  --  typesetting experimental procedures (Supporting
 %%                  Information) with minimal manual editing
-%%  Version 5.2 (2026/12/12)
+%%  Version 6.1 (2026/12/12)
 %%  Engine: pdfLaTeX (classic latex + dvips also works, with .eps images)
 %%
 %%  Copyright (C) 2026 <YOUR NAME>
@@ -17,10 +17,10 @@
 %%  This work consists of the file siproc.sty.
 %% ---------------------------------------------------------------------
 %%  ONE COMPOUND
-%%    \begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+%%    \begin{compound}[formula=C13H10BrNO]{bromoanilide}{4-Bromo-N-phenyl..}
 %%      4-Bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} ...
 %%      aniline \reagent[d=1.022]{C6H7N}{1.1} ...
-%%      ... afforded \cmpd{3a} as a white solid \yield{235}.
+%%      ... afforded \cmpd{bromoanilide} as a white solid \yield{235}.
 %%      \Rf{0.35}{hexane/EtOAc 4:1}
 %%      \MP{145-147}
 %%      \HNMR{400}{CDCl3}{7.85 (d, J = 8.5 Hz, 2H), ...}
@@ -30,12 +30,17 @@
 %%    \end{compound}
 %%
 %%  NUMBERING
-%%    By default the first argument of the environment is the number that
-%%    gets printed (manual numbering).  With \siprocsetup{numbering=auto}
-%%    it becomes a key of your own instead, and the numbers are handed out
-%%    in the order the compounds appear.  There are TWO independent series:
-%%      main (default)  1, 2, 3 ...    the compounds that are in the paper
-%%      si              S1, S2, S3 ... the ones that only appear here
+%%    The first argument of the environment is a key of your own: a name
+%%    you use to refer to the compound.  The numbers are handed out by the
+%%    package, in the order the compounds appear, so inserting one in the
+%%    middle renumbers the rest by itself.  (numbering=manual turns this
+%%    off, and the first argument is then printed as it stands.)
+%%    There are TWO independent series:
+%%      main (default)  1, 2, 3 ...    the compounds of the thesis or paper
+%%      si / appendix   S1, S2, S3 ... the ones that only appear in the
+%%                                     appendix or supporting information
+%%    (si and appendix are two names for the same series; in a thesis
+%%    \siprocsetup{siformat={A#1}} turns it into A1, A2, A3 ...)
 %%    Pick the SI series for one compound with the key si:
 %%      \begin{compound}[formula=C13H10BrNO]{amide}{4-Bromo-N-phenyl...}
 %%        -> "4-Bromo-N-phenylbenzamide (2)"
@@ -51,10 +56,31 @@
 %%    leaves both counts untouched.  The counters are called
 %%    siproccompound and siproccompoundsi.
 %%
+%%  FAMILIES (3a, 3b, 3c ...)
+%%    Compounds that belong together take one number of the series and are
+%%    lettered in the order they appear:
+%%      \begin{compound}[family=anilides]{anilide-h}{N-Phenylbenzamide}
+%%      \begin{compound}[family=anilides]{anilide-me}{4-Methyl-N-phenyl...}
+%%    gives 3a and 3b.  A family keeps its number, so a member added much
+%%    later still becomes 3c rather than starting a new number.
+%%
+%%  SEVERAL COMPOUNDS AT ONCE
+%%    \cmpds{key1, key2, ...} prints them sorted, with consecutive ones
+%%    collapsed into ranges:
+%%      1, 2, 3           -> 1-3
+%%      1, 2, 3, 5, 6, 7  -> 1-3, 5-7
+%%      3a, 3b            -> 3a-b
+%%      3a, 3b, 3c, 3g    -> 3a-c, 3g
+%%      6a, 6b, 7f, 7g    -> 6a-b, 7f-g
+%%    The order you type them in makes no difference; the package sorts by
+%%    the numbers it handed out, main series before SI series.  rangemin
+%%    is the shortest run that is written as a range (default 2, so a pair
+%%    becomes 3a-b; rangemin=3 would print 3a, 3b instead).
+%%
 %%  STRUCTURE IMAGE
-%%    Looked up automatically as <imagedir>/<number>.(pdf|png|jpg|jpeg),
-%%    e.g. images/3a.pdf, so if the files are named after the compound
-%%    numbers nothing has to be given.  Another file: image=..., no image
+%%    Looked up automatically as <imagedir>/<key>.(pdf|png|jpg|jpeg), e.g.
+%%    images/bromoanilide.pdf, so if the files are named after the keys
+%%    nothing has to be given.  Another file: image=..., no image
 %%    at all: image=none.  Export the structures from your drawing program
 %%    as PDF (best) or PNG; the extensions searched are the ones your
 %%    graphics driver knows (pdflatex: pdf, png, jpg, jpeg; classic latex
@@ -124,6 +150,7 @@
 %%    (1R,2S) are italicised automatically (autoname=false switches it off)
 %%
 %%  Other commands: \cmpd{3a} (bold, linked compound number),
+%%    \cmpds{3a, 3b, 5} (several of them, collapsed into ranges),
 %%    \chem{CH2Cl2} (formula in running text), \cname{tert-butyl ...}
 %%    (compound name with automatic italics), \siprocsetup{key=value}
 %%
@@ -135,12 +162,12 @@
 %%    labelprefix, showequiv, parens, massdigits, voldigits, moldigits,
 %%    yielddigits, ealimit, eedigits, heading, hrmsformat, mplabel,
 %%    procname, knowntext, checks, numbering=manual|auto, series=main|si,
-%%    numberformat, siformat, numberfrom, sifrom
-%%    per compound also: number, si
+%%    numberformat, siformat, numberfrom, sifrom, rangemin
+%%    per compound also: number, si (= appendix), family
 %%    per compound only: image, label, formula, mmol
 %% =====================================================================
 \NeedsTeXFormat{LaTeX2e}[2021/06/01]
-\ProvidesExplPackage{siproc}{2026/12/12}{5.2}
+\ProvidesExplPackage{siproc}{2026/12/12}{6.1}
   {Experimental procedures for Supporting Information}
 
 \RequirePackage{graphicx}
@@ -155,6 +182,10 @@
 \cs_generate_variant:Nn \regex_match:nnTF { nV }
 \cs_generate_variant:Nn \prop_gput:Nnn { Nxx , NnV }
 \cs_generate_variant:Nn \prop_item:Nn { NV }
+\prg_generate_conditional_variant:Nnn \prop_get:NnN { NVN } { T , F , TF }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVV , NVn }
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
 \cs_generate_variant:Nn \regex_match:NnTF { NV }
 
 % =====================================================================
@@ -229,6 +260,30 @@
 \tl_new:N \l__siproc_ref_tl
 \bool_new:N \l__siproc_auto_bool
 \bool_new:N \l__siproc_si_bool
+\tl_new:N \l__siproc_family_tl
+\tl_new:N \l__siproc_val_tl
+\tl_new:N \l__siproc_rangemin_tl
+\seq_new:N \l__siproc_cm_seq
+\seq_new:N \l__siproc_cm_sq
+\seq_new:N \l__siproc_part_seq
+\seq_new:N \l__siproc_run_seq
+\tl_new:N \l__siproc_out_tl
+\tl_new:N \l__siproc_rs_tl
+\tl_new:N \l__siproc_rl_tl
+\tl_new:N \l__siproc_ra_tl
+\tl_new:N \l__siproc_rb_tl
+\tl_new:N \l__siproc_rk_tl
+\tl_new:N \l__siproc_cp_tl
+\tl_new:N \l__siproc_cn_tl
+\tl_new:N \l__siproc_cl_tl
+\tl_new:N \l__siproc_pp_tl
+\tl_new:N \l__siproc_pn_tl
+\tl_new:N \l__siproc_pl_tl
+\bool_new:N \l__siproc_cont_bool
+\bool_new:N \l__siproc_firstrun_bool
+\clist_new:N \l__siproc_cm_clist
+\prop_new:N \g__siproc_fam_num_prop
+\prop_new:N \g__siproc_fam_cnt_prop
 \tl_new:N \l__siproc_name_tl
 \tl_new:N \l__siproc_cformula_tl
 \tl_new:N \l__siproc_toc_tl
@@ -371,6 +426,11 @@
   {
     Compound~'#1':~#2~needs~the~molecular~formula~
     (formula=...~in~the~compound~options).
+  }
+\msg_new:nnn { siproc } { unknown-compound }
+  {
+    \token_to_str:N \cmpds :~no~compound~called~'#1'~(yet).~Check~the~name,~
+    and~remember~that~LaTeX~needs~a~second~run~for~forward~references.
   }
 \msg_new:nnn { siproc } { duplicate }
   {
@@ -540,13 +600,17 @@
       \setcounter { siproccompound } { \int_eval:n { #1 - 1 } } ,
     sifrom .code:n =
       \setcounter { siproccompoundsi } { \int_eval:n { #1 - 1 } } ,
+    rangemin .tl_set:N = \l__siproc_rangemin_tl ,
 
     % which of the two series a compound belongs to
     series .choice: ,
     series / main .code:n = \bool_set_false:N \l__siproc_si_bool ,
     series / si   .code:n = \bool_set_true:N  \l__siproc_si_bool ,
+    series / appendix .code:n = \bool_set_true:N \l__siproc_si_bool ,
     si   .meta:n = { series = si } ,
     si   .value_forbidden:n = true ,
+    appendix .meta:n = { series = si } ,
+    appendix .value_forbidden:n = true ,
     main .meta:n = { series = main } ,
     main .value_forbidden:n = true ,
 
@@ -554,6 +618,7 @@
     image   .tl_set:N = \l__siproc_img_tl ,
     label   .tl_set:N = \l__siproc_label_tl ,
     number  .tl_set:N = \l__siproc_fixednum_tl ,
+    family  .tl_set:N = \l__siproc_family_tl ,
     formula .tl_set:N = \l__siproc_cformula_tl ,
     mmol    .code:n   =
       {
@@ -634,8 +699,9 @@
     ealimit     = 0.4 ,
     eedigits    = 0 ,
     checks      = true ,
-    numbering   = manual ,
+    numbering   = auto ,
     series      = main ,
+    rangemin    = 2 ,
   }
 
 \IfFormatAtLeastTF { 2022-06-01 }
@@ -1103,12 +1169,54 @@
   { \__siproc_begin:nnn {#1} {#2} {#3} }
   { \__siproc_end: }
 
+% One number from the running series (auto numbering)
+\cs_new_protected:Npn \__siproc_plain_number:
+  {
+    \bool_if:NTF \l__siproc_si_bool
+      {
+        \stepcounter { siproccompoundsi }
+        \tl_set:Nx \l__siproc_printnum_tl
+          { \__siproc_si_format:n { \int_use:N \c@siproccompoundsi } }
+      }
+      {
+        \stepcounter { siproccompound }
+        \tl_set:Nx \l__siproc_printnum_tl
+          { \__siproc_number_format:n { \int_use:N \c@siproccompound } }
+      }
+  }
+
+% A member of a family: the family takes one number of the series and its
+% members are lettered a, b, c ... in the order they appear.  A family that
+% comes back later keeps its number.
+\cs_new_protected:Npn \__siproc_family_number:
+  {
+    \prop_get:NVNTF \g__siproc_fam_num_prop \l__siproc_family_tl
+      \l__siproc_printnum_tl
+      {
+        \tl_set:Nx \l__siproc_tmp_tl
+          {
+            \int_eval:n
+              { \prop_item:NV \g__siproc_fam_cnt_prop \l__siproc_family_tl + 1 }
+          }
+      }
+      {
+        \__siproc_plain_number:
+        \prop_gput:NVV \g__siproc_fam_num_prop \l__siproc_family_tl
+          \l__siproc_printnum_tl
+        \tl_set:Nn \l__siproc_tmp_tl { 1 }
+      }
+    \prop_gput:NVV \g__siproc_fam_cnt_prop \l__siproc_family_tl \l__siproc_tmp_tl
+    \tl_put_right:Nx \l__siproc_printnum_tl
+      { \int_to_alph:n { \l__siproc_tmp_tl } }
+  }
+
 \cs_new_protected:Npn \__siproc_begin:nnn #1#2#3
   {
     \par
     \tl_clear:N \l__siproc_img_tl
     \tl_clear:N \l__siproc_label_tl
     \tl_clear:N \l__siproc_fixednum_tl
+    \tl_clear:N \l__siproc_family_tl
     \tl_clear:N \l__siproc_cformula_tl
     \bool_gset_false:N \g__siproc_base_bool
     \fp_gzero:N \g__siproc_base_fp
@@ -1121,23 +1229,9 @@
       {
         \bool_if:NTF \l__siproc_auto_bool
           {
-            \bool_if:NTF \l__siproc_si_bool
-              {
-                \stepcounter { siproccompoundsi }
-                \tl_set:Nx \l__siproc_printnum_tl
-                  {
-                    \__siproc_si_format:n
-                      { \int_use:N \c@siproccompoundsi }
-                  }
-              }
-              {
-                \stepcounter { siproccompound }
-                \tl_set:Nx \l__siproc_printnum_tl
-                  {
-                    \__siproc_number_format:n
-                      { \int_use:N \c@siproccompound }
-                  }
-              }
+            \tl_if_blank:VTF \l__siproc_family_tl
+              { \__siproc_plain_number: }
+              { \__siproc_family_number: }
           }
           { \tl_set:Nn \l__siproc_printnum_tl {#2} }
       }
@@ -2512,6 +2606,217 @@
           { \tl_to_str:N \l__siproc_number_tl } { \tl_to_str:n {#1} } { }
         \__siproc_item:n {#1}
       }
+  }
+
+% =====================================================================
+%  \cmpds{a, b, c} -- several compounds at once, with consecutive ones
+%  collapsed into ranges: 1-3, 5, 7f-g.  The order you type them in does
+%  not matter; the package sorts them by the numbers it handed out.
+% =====================================================================
+\cs_new:Npn \__siproc_first:w #1#2 \q_stop { #1 }
+
+% the number printed for one compound -> #2
+\cs_new_protected:Npn \__siproc_grab:NN #1#2
+  { \tl_set:Nx #2 { \exp_after:wN \__siproc_first:w #1 \q_stop } }
+
+\cs_new_protected:Npn \__siproc_value_of:nN #1#2
+  {
+    \tl_set:Nx \l__siproc_ref_tl
+      { \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
+    \cs_if_exist:cTF { r@ \l__siproc_ref_tl }
+      { \exp_args:Nc \__siproc_grab:NN { r@ \l__siproc_ref_tl } #2 }
+      {
+        \bool_if:NTF \l__siproc_auto_bool
+          {
+            \__siproc_warn:nxxx { unknown-compound }
+              { \tl_to_str:n {#1} } { } { }
+            \tl_set:Nn #2 { ?? }
+          }
+          { \tl_set:Nn #2 {#1} }
+      }
+  }
+
+% a number padded to five digits, so that plain string sorting puts the
+% compounds in numerical order
+\cs_new:Npn \__siproc_pad:n #1
+  { \prg_replicate:nn { 5 - \tl_count:n {#1} } { 0 } #1 }
+
+\NewDocumentCommand \cmpds { m } { \__siproc_cmpds:n {#1} }
+
+\cs_new_protected:Npn \__siproc_cmpds:n #1
+  {
+    \seq_clear:N \l__siproc_cm_seq
+    \clist_set:Nn \l__siproc_cm_clist {#1}
+    \clist_map_inline:Nn \l__siproc_cm_clist
+      {
+        \__siproc_value_of:nN {##1} \l__siproc_val_tl
+        \regex_extract_once:nVNTF { \A ([^\d]*) (\d+) ([A-Za-z]*) \Z }
+          \l__siproc_val_tl \l__siproc_cm_sq
+          {
+            \seq_put_right:Nx \l__siproc_cm_seq
+              {
+                \seq_item:Nn \l__siproc_cm_sq { 2 } !
+                \__siproc_pad:n { \seq_item:Nn \l__siproc_cm_sq { 3 } } !
+                \seq_item:Nn \l__siproc_cm_sq { 4 } !
+                \exp_not:V \l__siproc_val_tl !
+                \tl_to_str:n {##1}
+              }
+          }
+          {
+            % not a number we understand: keep it on its own, at the end
+            \seq_put_right:Nx \l__siproc_cm_seq
+              {
+                zzzz ! 99999 ! !
+                \exp_not:V \l__siproc_val_tl ! \tl_to_str:n {##1}
+              }
+          }
+      }
+    \seq_sort:Nn \l__siproc_cm_seq
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \__siproc_cmpds_print:
+  }
+
+% is the current item the next one after the previous item?
+\cs_new_protected:Npn \__siproc_contig:
+  {
+    \bool_set_false:N \l__siproc_cont_bool
+    \str_if_eq:VVT \l__siproc_cp_tl \l__siproc_pp_tl
+      {
+        \bool_lazy_and:nnTF
+          { \tl_if_blank_p:V \l__siproc_cl_tl }
+          { \tl_if_blank_p:V \l__siproc_pl_tl }
+          {
+            \int_compare:nNnT
+              { \l__siproc_cn_tl } = { \l__siproc_pn_tl + 1 }
+              { \bool_set_true:N \l__siproc_cont_bool }
+          }
+          {
+            \bool_lazy_and:nnT
+              { \bool_not_p:n { \tl_if_blank_p:V \l__siproc_cl_tl } }
+              { \bool_not_p:n { \tl_if_blank_p:V \l__siproc_pl_tl } }
+              {
+                \str_if_eq:VVT \l__siproc_cn_tl \l__siproc_pn_tl
+                  {
+                    \int_compare:nNnT
+                      { \exp_args:NV \int_from_alph:n \l__siproc_cl_tl }
+                      = { \exp_args:NV \int_from_alph:n \l__siproc_pl_tl + 1 }
+                      { \bool_set_true:N \l__siproc_cont_bool }
+                  }
+              }
+          }
+      }
+  }
+
+% write out the run that has just ended
+\cs_new_protected:Npn \__siproc_flush:
+  {
+    \int_compare:nNnT { \seq_count:N \l__siproc_run_seq } > { 0 }
+      {
+        \tl_if_empty:NF \l__siproc_out_tl
+          { \tl_put_right:Nn \l__siproc_out_tl { , ~ } }
+        \int_compare:nNnTF
+          { \seq_count:N \l__siproc_run_seq } < { \l__siproc_rangemin_tl }
+          {
+            % too short to be worth a range: one by one
+            \bool_set_true:N \l__siproc_firstrun_bool
+            \seq_map_inline:Nn \l__siproc_run_seq
+              {
+                \bool_if:NTF \l__siproc_firstrun_bool
+                  { \bool_set_false:N \l__siproc_firstrun_bool }
+                  { \tl_put_right:Nn \l__siproc_out_tl { , ~ } }
+                \__siproc_put_one:n {##1}
+              }
+          }
+          { \__siproc_put_range: }
+        \seq_clear:N \l__siproc_run_seq
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_put_one:n #1
+  {
+    \seq_set_split:Nnn \l__siproc_part_seq { ! } {#1}
+    \tl_put_right:Nx \l__siproc_out_tl
+      {
+        \exp_not:N \__siproc_link:nn
+          { \seq_item:Nn \l__siproc_part_seq { 5 } }
+          { \seq_item:Nn \l__siproc_part_seq { 4 } }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_put_range:
+  {
+    \seq_get_left:NN \l__siproc_run_seq \l__siproc_ra_tl
+    \seq_set_split:NnV \l__siproc_part_seq { ! } \l__siproc_ra_tl
+    \tl_set:Nx \l__siproc_rs_tl { \seq_item:Nn \l__siproc_part_seq { 4 } }
+    \tl_set:Nx \l__siproc_rk_tl { \seq_item:Nn \l__siproc_part_seq { 5 } }
+    \tl_set:Nx \l__siproc_ra_tl { \seq_item:Nn \l__siproc_part_seq { 2 } }
+    \seq_get_right:NN \l__siproc_run_seq \l__siproc_rb_tl
+    \seq_set_split:NnV \l__siproc_part_seq { ! } \l__siproc_rb_tl
+    \tl_set:Nx \l__siproc_rl_tl { \seq_item:Nn \l__siproc_part_seq { 4 } }
+    \tl_set:Nx \l__siproc_rb_tl { \seq_item:Nn \l__siproc_part_seq { 2 } }
+    % inside one family only the letter is repeated: 3a-c, not 3a-3c
+    \str_if_eq:VVT \l__siproc_ra_tl \l__siproc_rb_tl
+      { \tl_set:Nx \l__siproc_rl_tl { \seq_item:Nn \l__siproc_part_seq { 3 } } }
+    \tl_put_right:Nx \l__siproc_out_tl
+      {
+        \exp_not:N \__siproc_link:nn
+          { \exp_not:V \l__siproc_rk_tl }
+          {
+            \exp_not:V \l__siproc_rs_tl
+            \exp_not:N \textendash
+            \exp_not:V \l__siproc_rl_tl
+          }
+      }
+  }
+
+% one entry, linked to the compound when hyperref is loaded
+\cs_new_protected:Npn \__siproc_link:nn #1#2
+  {
+    \cs_if_exist:cTF { r@ \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
+      {
+        \cs_if_exist:NTF \hyperref
+          {
+            \hyperref [ \l__siproc_labelprefix_tl \tl_to_str:n {#1} ]
+              { \textbf {#2} }
+          }
+          { \textbf {#2} }
+      }
+      { \textbf {#2} }
+  }
+
+\cs_new_protected:Npn \__siproc_cmpds_print:
+  {
+    \tl_clear:N \l__siproc_out_tl
+    \seq_clear:N \l__siproc_run_seq
+    \tl_clear:N \l__siproc_pp_tl
+    \tl_clear:N \l__siproc_pn_tl
+    \tl_clear:N \l__siproc_pl_tl
+    \seq_map_inline:Nn \l__siproc_cm_seq
+      {
+        \seq_set_split:Nnn \l__siproc_part_seq { ! } {##1}
+        \tl_set:Nx \l__siproc_cp_tl { \seq_item:Nn \l__siproc_part_seq { 1 } }
+        \tl_set:Nx \l__siproc_cn_tl { \seq_item:Nn \l__siproc_part_seq { 2 } }
+        \tl_set:Nx \l__siproc_cl_tl { \seq_item:Nn \l__siproc_part_seq { 3 } }
+        \seq_if_empty:NTF \l__siproc_run_seq
+          { \seq_put_right:Nn \l__siproc_run_seq {##1} }
+          {
+            \__siproc_contig:
+            \bool_if:NTF \l__siproc_cont_bool
+              { \seq_put_right:Nn \l__siproc_run_seq {##1} }
+              {
+                \__siproc_flush:
+                \seq_put_right:Nn \l__siproc_run_seq {##1}
+              }
+          }
+        \tl_set_eq:NN \l__siproc_pp_tl \l__siproc_cp_tl
+        \tl_set_eq:NN \l__siproc_pn_tl \l__siproc_cn_tl
+        \tl_set_eq:NN \l__siproc_pl_tl \l__siproc_cl_tl
+      }
+    \__siproc_flush:
+    \tl_use:N \l__siproc_out_tl
   }
 
 \endinput

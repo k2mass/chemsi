@@ -17,8 +17,8 @@ formatting, the arithmetic and a set of consistency checks.
 ## What it does for you
 
 * **Structure on the left, procedure wrapped around it.** The image is looked
-  up automatically as `images/<compound number>.pdf`, so naming your ChemDraw
-  exports after the compound numbers is all it takes. A structure too large to
+  up automatically as `images/<key>.pdf`, so naming your ChemDraw exports
+  after the compounds is all it takes. A structure too large to
   sit beside the text is centred above it instead.
 * **Amounts and yields are computed** from the molecular formulas, so you type
   `1.2` and get `(240 mg, 1.10 mmol)`. Densities and solution molarities give
@@ -32,11 +32,15 @@ formatting, the arithmetic and a set of consistency checks.
   out the exact mass itself.
 * **Elemental analysis percentages are computed** from the formula; you only
   type what you measured.
-* **Compound numbers can be handed out by the package**, in two
+* **The compound numbers are handed out by the package**, in two
   independent series: 1, 2, 3 … for the compounds that are in the paper and
-  S1, S2, S3 … for those that only appear in the SI. You refer to a compound
-  by a name of your own — `peg2-azide` — so inserting one later renumbers
-  everything and renames nothing.
+  S1, S2, S3 … for those that only appear in the SI. Compounds that belong
+  together share a number and are lettered 3a, 3b, 3c. You refer to a
+  compound by a name of your own — `peg2-azide` — so inserting one later
+  renumbers everything and renames nothing.
+* **References collapse into ranges by themselves**: `\cmpds` turns a list of
+  compounds into `1–3, 5–7` or `3a–c, 3g`, in the right order whatever order
+  you typed them in.
 * **Consistency checks** run on every compound and write to the `.log` only:
   the `1H` integrals are added up and compared with the formula, the number of
   `13C` signals is compared with the carbon count, every peak list is checked
@@ -78,10 +82,10 @@ On Overleaf, upload `siproc.sty` into the project.
 To a solution of the carboxylic acid (1.0~equiv) in dry \chem{CH2Cl2} ...
 \end{procedure}
 
-\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+\begin{compound}[formula=C13H10BrNO]{bromoanilide}{4-Bromo-N-phenylbenzamide}
 Following \procref{A}, 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} and
-aniline \reagent[d=1.022]{C6H7N}{1.1} in \chem{CH2Cl2} (5~mL) gave \cmpd{3a}
-as a white solid \yield{235}.
+aniline \reagent[d=1.022]{C6H7N}{1.1} in \chem{CH2Cl2} (5~mL) gave
+\cmpd{bromoanilide} as a white solid \yield{235}.
 \Rf{0.32}{hexane/EtOAc 4:1}
 \MP{203-205}
 \HNMR{400}{DMSO-d6}{10.27 (s, 1H), 7.91 (d, J = 8.6 Hz, 2H), 7.77 (d, J = 7.8 Hz, 2H), 7.74 (d, J = 8.6 Hz, 2H), 7.36 (t, J = 7.9 Hz, 2H), 7.11 (t, J = 7.4 Hz, 1H)}
@@ -93,8 +97,10 @@ as a white solid \yield{235}.
 \end{document}
 ```
 
-With `images/3a.pdf` present this produces the entry shown at the top of this
-page: the structure on the left, the procedure wrapped around it, and below it
+With `images/bromoanilide.pdf` present this produces the entry shown at the
+top of this page — the compound is numbered **1** because it is the first one
+in the document — with the structure on the left, the procedure wrapped around
+it, and below it
 
 > *R*<sub>f</sub> = 0.32 (hexane/EtOAc 4:1).
 > mp 203–205 °C.
@@ -108,21 +114,17 @@ typeset result.
 
 ## Numbering
 
-By default the first argument of `compound` is the number that gets printed:
+The first argument of `compound` is **a key of your own**, not a number: the
+package hands out the numbers itself, in the order the compounds appear. Insert
+a compound in the middle and everything after it renumbers, while your text
+keeps referring to the same names.
+
+There are **two independent series**: the main one for the compounds of the
+paper or the thesis chapters, and a second one for those that only appear in
+the supporting information or the appendix.
 
 ```latex
-\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
-```
-
-Switch to automatic numbering and that argument becomes a key of your own,
-while the numbers are handed out in the order the compounds appear. There are
-**two independent series**: the main one for the compounds that also appear in
-the paper, and the SI one for those that only appear here.
-
-```latex
-\siprocsetup{numbering=auto}
-
-\begin{compound}[formula=C13H10BrNO]{bromoamide}{4-Bromo-N-phenylbenzamide}
+\begin{compound}[formula=C13H10BrNO]{bromoanilide}{4-Bromo-N-phenylbenzamide}
 ...                                       % heading: ... (1)
 \end{compound}
 
@@ -135,19 +137,59 @@ The two counts never interfere: main gives 1, 2, 3 …, SI gives S1, S2, S3 …,
 whatever order the compounds come in. `\cmpd{peg2-azide}` prints **S1**
 anywhere in the document — including before the compound itself, once LaTeX
 has run twice. The structure is looked up as `images/peg2-azide.pdf`, so
-inserting a compound in the middle of a scheme renames no file and
-invalidates no cross-reference.
+inserting a compound in the middle of a scheme renames no file and invalidates
+no cross-reference.
 
 | key | |
 |---|---|
-| `numbering=auto` | hand out the numbers; `manual` (default) prints the first argument |
-| `si` | put this compound in the SI series (`series=si`; `main` is the default) |
+| `si`, `appendix` | put this compound in the second series (two names for the same thing; `main` is the default) |
 | `numberformat={#1}`, `siformat={S#1}` | how each series is printed; `#1` is the bare count |
 | `numberfrom=5`, `sifrom=10` | where each series starts |
 | `number=12a` | give one compound a number of its own; neither count is disturbed |
+| `numbering=manual` | switch the mechanism off: the first argument is then printed as it stands |
 
 The counters behind the two series are `siproccompound` and
 `siproccompoundsi`, so `\setcounter` works on them too.
+
+**In a thesis** the second series is usually the appendix, and A1, A2, A3 reads
+better than S1, S2, S3:
+
+```latex
+\siprocsetup{siformat={A#1}}
+...
+\begin{compound}[appendix, formula=...]{helper}{An appendix-only compound}
+```
+
+### Families: 3a, 3b, 3c
+
+Compounds that belong together take one number of the series and are lettered
+in the order they appear:
+
+```latex
+\begin{compound}[family=anilides]{anilide-h}{N-Phenylbenzamide}      % -> 3a
+\begin{compound}[family=anilides]{anilide-me}{4-Methyl-N-phenyl...}  % -> 3b
+```
+
+A family keeps its number, so a member you add much later still becomes `3c`
+instead of starting a new number.
+
+### Referring to several at once
+
+`\cmpds{...}` prints a list of compounds sorted and with consecutive ones
+collapsed into ranges:
+
+| you write | you get |
+|---|---|
+| `\cmpds{c1, c2, c3}` | 1–3 |
+| `\cmpds{c1, c2, c3, c5, c6, c7}` | 1–3, 5–7 |
+| `\cmpds{f3a, f3b}` | 3a–b |
+| `\cmpds{f3a, f3b, f3c, f3g}` | 3a–c, 3g |
+| `\cmpds{f6a, f6b, f7f, f7g}` | 6a–b, 7f–g |
+| `\cmpds{a, b, d, f}` | 1–2, 4, 6 |
+
+The order you type them in makes no difference — the package sorts by the
+numbers it handed out, main series before SI series. `rangemin=3` would leave
+pairs as `3a, 3b` instead of `3a–b`.
 
 ## Commands
 
@@ -201,7 +243,8 @@ homocoupling), `formula=`, `M=`, `parens=false`.
 
 | | |
 |---|---|
-| `\cmpd{3a}` | the compound number in bold, linked |
+| `\cmpd{bromoanilide}` | the compound number in bold, linked |
+| `\cmpds{key1, key2, ...}` | several of them, sorted and collapsed into ranges |
 | `\procref{A}` | "General Procedure A", linked |
 | `\chem{CH2Cl2}` | a formula with its subscripts |
 | `\cname{tert-butyl N-benzylcarbamate}` | a name with its italics |

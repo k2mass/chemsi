@@ -157,8 +157,8 @@
 \verb|\cname{1-benzyl-1H-indole}|\newline
 \verb|\cname{p-xylene}|
   & \cname{1-benzyl-1H-indole}, \cname{p-xylene} \\
-\verb|\cmpd{3a}, \procref{A}|
-  & \cmpd{3a}, \procref{A} \\
+\verb|\cmpd{bromoanilide}, \procref{A}|
+  & \cmpd{bromoanilide}, \procref{A} \\
 \end{longtable}
 }
 
@@ -174,24 +174,25 @@
 \bottomrule
 \endfoot
 \procref{C} & reaction scheme above a general procedure (\texttt{image=gp-c}) \\
-\cmpd{3a} & image found automatically (\texttt{images/3a.pdf}); \verb|\reagent| with density; \verb|\yield|; \verb|\HRMS| and \verb|\EA| from \texttt{formula=} \\
-\cmpd{4b} & \verb|\procref|; catalyst in mol\% as a solution (\texttt{c=}); \texttt{equiv}; chiral HPLC with ee from the peak areas; \textsuperscript{19}F~NMR; optical rotation; Na adduct \\
-\cmpd{5c} & data in one paragraph (\texttt{data=runin}); \verb|\known|; IR; carelessly typed NMR data tidied up \\
-\cmpd{7} & a large structure centred above the procedure automatically \\
-\cmpd{8} & general procedure with a scheme; Pd catalyst in mol\% from its formula; APCI; EA; melting point with literature value \\
-\cmpd{9} & gram scale; \textsuperscript{31}P\{\textsuperscript{1}H\}~NMR; $J_\mathrm{HP}$ and $J_\mathrm{CP}$ couplings; IR of a neat oil \\
-\cmpd{10} & no structure image (\texttt{image=none}); [M~$-$~H]$^-$ ion; \textsuperscript{19}F~NMR; known compound \\
-\cmpd{11} & stereodescriptors in the name; limiting reagent set with \texttt{mmol=}; \texttt{M=} for a catalyst; HPLC with a given ee; \verb|\dataline| for the dr \\
-\cmpd{12} & 1\textit{H}- in the name; image file found automatically; NaH with \texttt{M=}; EA with nitrogen \\
-\cmpd{13} & structure on the right (\texttt{side=right}); \textsuperscript{29}Si~NMR; EI with a radical cation; two catalysts in mol\% \\
-\cmpd{14} & homocoupling yield (\texttt{ratio=0.5}); volume in \textmu L; EA without nitrogen \\
-\cmpd{6} & equivalents printed for every reagent (\texttt{showequiv}); a reagent as a solution of known molarity (\texttt{c=}); EA \\
-\cmpd{15} & three reagents in sequence; running data paragraph; known compound with a reference \\
+\cmpd{bromoanilide} & image found automatically (\texttt{images/bromoanilide.pdf}); \verb|\reagent| with density; \verb|\yield|; \verb|\HRMS| and \verb|\EA| from \texttt{formula=} \\
+\cmpd{cbs-alcohol} & \verb|\procref|; catalyst in mol\% as a solution (\texttt{c=}); \texttt{equiv}; chiral HPLC with ee from the peak areas; \textsuperscript{19}F~NMR; optical rotation; Na adduct \\
+\cmpd{boc-benzylamine} & data in one paragraph (\texttt{data=runin}); \verb|\known|; IR; carelessly typed NMR data tidied up \\
+\cmpd{tripeptide} & a large structure centred above the procedure automatically \\
+\cmpd{methoxybiphenyl} & general procedure with a scheme; Pd catalyst in mol\% from its formula; APCI; EA; melting point with literature value \\
+\cmpd{benzylphosphonate} & gram scale; \textsuperscript{31}P\{\textsuperscript{1}H\}~NMR; $J_\mathrm{HP}$ and $J_\mathrm{CP}$ couplings; IR of a neat oil \\
+\cmpd{fluorotoluic-acid} & no structure image (\texttt{image=none}); [M~$-$~H]$^-$ ion; \textsuperscript{19}F~NMR; known compound \\
+\cmpd{cyclopropane-ester} & stereodescriptors in the name; limiting reagent set with \texttt{mmol=}; \texttt{M=} for a catalyst; HPLC with a given ee; \verb|\dataline| for the dr \\
+\cmpd{benzylindole-aldehyde} & 1\textit{H}- in the name; image file found automatically; NaH with \texttt{M=}; EA with nitrogen \\
+\cmpd{tms-alkyne} & structure on the right (\texttt{side=right}); \textsuperscript{29}Si~NMR; EI with a radical cation; two catalysts in mol\% \\
+\cmpd{diphenyldiyne} & homocoupling yield (\texttt{ratio=0.5}); volume in \textmu L; EA without nitrogen \\
+\cmpd{methoxyacrylamide} & equivalents printed for every reagent (\texttt{showequiv}); a reagent as a solution of known molarity (\texttt{c=}); EA \\
+\cmpd{benzylacetamide} & three reagents in sequence; running data paragraph; known compound with a reference \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Shown by the document as a whole}} \\
-& \verb|\nmrline| in \cmpd{8} and \cmpd{12}: the NMR line pasted in one piece \\
+& \verb|\nmrline| in \cmpd{methoxybiphenyl} and \cmpd{benzylindole-aldehyde}: the NMR line pasted in one piece \\
 & the consistency checks run on every compound; they write to the \texttt{.log} only \\
-& the last section: \texttt{numbering=auto} hands out the numbers itself in two independent series --- 1, 2, 3 for the compounds of the paper and S1, S2, S3 for the ones that only appear here --- while you refer to them by names of your own \\
+& every compound in this document: the package hands out the numbers itself, in two independent series --- 1, 2, 3 for the compounds of the paper and S1, S2, S3 for the ones that only appear here --- while you refer to them by names of your own \\
+& \texttt{family=} in the last section: a set of compounds sharing one number, lettered 14a, 14b, 14c, and \verb|\cmpds| collapsing a list into ranges \\
 \end{longtable}
 }
 
@@ -232,7 +233,7 @@ chromatography.
 \section{Synthetic procedures}
 % =====================================================================
 % ---------------------------------------------------------------------
-% 1. The simplest case: the image is images/3a.pdf (named after the
+% The simplest case: the image is images/bromoanilide.pdf (named after
 %    compound number), so no image has to be given.
 %    formula= is the molecular formula of the product: \yield, \HRMS{}
 %    and \EA all use it.
@@ -240,7 +241,7 @@ chromatography.
 %    is the limiting reagent; plain numbers are equivalents. With d=
 %    (density) a volume is printed.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+\begin{compound}[formula=C13H10BrNO]{bromoanilide}{4-Bromo-N-phenylbenzamide}
 To a stirred solution of 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol}
 in dry \chem{CH2Cl2} (5~mL) were added oxalyl chloride
 \reagent[d=1.48]{C2Cl2O2}{1.2} and one drop of DMF at 0~°C. The mixture was
@@ -252,7 +253,7 @@ for 3~h at room temperature, the reaction was quenched with saturated
 aqueous \chem{NaHCO3} (5~mL) and extracted with \chem{CH2Cl2}
 (3 × 10~mL). The combined organic layers were dried over \chem{Na2SO4},
 filtered and concentrated. Purification by flash column chromatography
-(hexane/EtOAc 4:1) afforded \cmpd{3a} as a white solid \yield{235}.
+(hexane/EtOAc 4:1) afforded \cmpd{bromoanilide} as a white solid \yield{235}.
 \Rf{0.32}{hexane/EtOAc 4:1}
 \MP{203-205}
 \HNMR{400}{DMSO-d6}{10.27 (s, 1H), 7.91 (d, J = 8.6 Hz, 2H), 7.77 (d, J = 7.8 Hz, 2H), 7.74 (d, J = 8.6 Hz, 2H), 7.36 (t, J = 7.9 Hz, 2H), 7.11 (t, J = 7.4 Hz, 1H)}
@@ -262,16 +263,16 @@ filtered and concentrated. Purification by flash column chromatography
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 4b: general procedure reference, catalyst in mol% given as a solution
+% cbs-alcohol: general procedure reference, catalyst in mol% given as a solution
 %    (c = molarity), equivalents printed (equiv), chiral HPLC with the ee
 %    computed from the peak areas, 19F NMR, optical rotation, Na adduct.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C9H9F3O]{4b}{(S)-1-[4-(Trifluoromethyl)phenyl]ethan-1-ol}
+\begin{compound}[formula=C9H9F3O]{cbs-alcohol}{(S)-1-[4-(Trifluoromethyl)phenyl]ethan-1-ol}
 Following \procref{B}, 4'-(trifluoromethyl)acetophenone
 \reagent{C9H7F3O}{1.00 mmol} was reduced with the (\textit{S})-Me-CBS
 catalyst \reagent[c=1.0]{C18H20BNO}{10 mol\%} and \chem{BH3}·\chem{SMe2}
 \reagent[d=0.801, equiv]{C2H9BS}{1.2} in THF at $-$20~°C. Purification by
-flash column chromatography (hexane/EtOAc 5:1) afforded \cmpd{4b} as a
+flash column chromatography (hexane/EtOAc 5:1) afforded \cmpd{cbs-alcohol} as a
 colourless oil \yield{175}.
 \Rf{0.30}{hexane/EtOAc 5:1}
 \alphaD{-41.2}{1.0}{CHCl3}
@@ -287,12 +288,12 @@ colourless oil \yield{175}.
 %    (\known, optionally \known[\cite{key}]). The NMR data were typed
 %    "carelessly" on purpose (J=5.6Hz, 7.35-7.24): the package fixes them.
 % ---------------------------------------------------------------------
-\begin{compound}[data=runin, formula=C12H17NO2]{5c}{tert-Butyl N-benzylcarbamate}
+\begin{compound}[data=runin, formula=C12H17NO2]{boc-benzylamine}{tert-Butyl N-benzylcarbamate}
 Benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} was dissolved in
 \chem{CH2Cl2} (4~mL), and a solution of \chem{Boc2O}
 \reagent{C10H18O5}{1.1} in \chem{CH2Cl2} (1~mL) was added at 0~°C. The
 mixture was stirred at room temperature for 4~h and concentrated. Flash
-column chromatography (hexane/EtOAc 9:1) gave \cmpd{5c} as a white solid
+column chromatography (hexane/EtOAc 9:1) gave \cmpd{boc-benzylamine} as a white solid
 \yield{199}.
 \MP{55-57}
 \IR[ATR]{3345, 2977, 1684, 1522, 1249, 1167}
@@ -308,12 +309,12 @@ column chromatography (hexane/EtOAc 9:1) gave \cmpd{5c} as a white solid
 %    procedure (place=auto). Force it with place=above or
 %    place=wrap.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C19H27N3O6]{7}{Methyl (tert-butoxycarbonyl)phenylalanylglycylglycinate}
+\begin{compound}[formula=C19H27N3O6]{tripeptide}{Methyl (tert-butoxycarbonyl)phenylalanylglycylglycinate}
 Prepared according to \procref{A} from Boc-Phe-OH
 \reagent{C14H19NO4}{0.50 mmol} and H-Gly-Gly-OMe·HCl
 \reagent{C5H11ClN2O3}{1.1}, using \chem{Et3N} \reagent[d=0.726]{C6H15N}{2.0}
 as the base. Flash column chromatography (\chem{CH2Cl2}/MeOH 20:1) gave
-\cmpd{7} as a white foam \yield{171}.
+\cmpd{tripeptide} as a white foam \yield{171}.
 \Rf{0.28}{\chem{CH2Cl2}/MeOH 20:1}
 \HNMR{400}{CDCl3}{7.32-7.18 (m, 5H), 6.95 (br t, J = 5.2 Hz, 1H), 6.70 (br t, J = 5.4 Hz, 1H), 5.12 (br d, J = 7.6 Hz, 1H), 4.38 (m, 1H), 4.05-3.88 (m, 4H), 3.74 (s, 3H), 3.10 (dd, J = 13.9, 6.4 Hz, 1H), 3.02 (dd, J = 13.9, 7.8 Hz, 1H), 1.38 (s, 9H)}
 \HRMS{}{}{394.1970}
@@ -321,19 +322,19 @@ as the base. Flash column chromatography (\chem{CH2Cl2}/MeOH 20:1) gave
 
 
 % ---------------------------------------------------------------------
-% 8: image file images/8.pdf, general procedure with a scheme, Pd catalyst
+% methoxybiphenyl: image file images/methoxybiphenyl.pdf, general procedure with a scheme, Pd catalyst
 %    amount computed from its own formula, APCI ionisation, elemental
 %    analysis, melting point with a literature value. The NMR data are
 %    given with \nmrline, i.e. pasted in one piece from the spectrometer
 %    software; the manual \HNMR / \CNMR form works just as well.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C13H12O]{8}{4-Methoxy-1,1'-biphenyl}
+\begin{compound}[formula=C13H12O]{methoxybiphenyl}{4-Methoxy-1,1'-biphenyl}
 Following \procref{C}, 4-bromoanisole \reagent[d=1.494]{C7H7BrO}{1.00 mmol},
 phenylboronic acid \reagent{C6H7BO2}{1.2}, \chem{K2CO3}
 \reagent{K2CO3}{2.0} and Pd(\chem{PPh3})\textsubscript{4}
 \reagent{C72H60P4Pd}{3 mol\%} were stirred in 1,4-dioxane/\chem{H2O}
 (4:1, 5~mL) at 90~°C for 12~h. Flash column chromatography
-(hexane/EtOAc 50:1) gave \cmpd{8} as a white solid \yield{168}.
+(hexane/EtOAc 50:1) gave \cmpd{methoxybiphenyl} as a white solid \yield{168}.
 \Rf{0.45}{hexane/EtOAc 20:1}
 \MP[lit. 86-88 °C]{85-87}
 \nmrline{1H NMR (400 MHz, CDCl3) $\delta$ 7.56-7.51 (m, 4H), 7.41 (t, J = 7.7 Hz, 2H), 7.30 (t, J = 7.4 Hz, 1H), 6.98 (d, J = 8.8 Hz, 2H), 3.85 (s, 3H)}
@@ -343,15 +344,15 @@ phenylboronic acid \reagent{C6H7BO2}{1.2}, \chem{K2CO3}
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 9: gram scale (the product mass is given in g, the yield still comes
+% benzylphosphonate: gram scale (the product mass is given in g, the yield still comes
 %    out right), 31P{1H} NMR through the generic \NMR command, J(H,P) and
 %    J(C,P) couplings, IR of a neat oil.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C11H17O3P]{9}{Diethyl benzylphosphonate}
+\begin{compound}[formula=C11H17O3P]{benzylphosphonate}{Diethyl benzylphosphonate}
 A mixture of benzyl bromide \reagent[d=1.438]{C7H7Br}{10.0 mmol} and
 triethyl phosphite \reagent[d=0.969]{C6H15O3P}{1.2} was heated at 150~°C
 for 4~h, while the ethyl bromide formed was distilled off. Kugelrohr
-distillation (0.1~mbar, 110~°C) gave \cmpd{9} as a colourless oil
+distillation (0.1~mbar, 110~°C) gave \cmpd{benzylphosphonate} as a colourless oil
 \yield{2.05 g}.
 \Rf{0.25}{hexane/EtOAc 1:1}
 \IR[neat]{2982, 1248, 1051, 1025, 960}
@@ -362,16 +363,16 @@ distillation (0.1~mbar, 110~°C) gave \cmpd{9} as a colourless oil
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 10: no structure image (image=none), deprotonated [M - H]- ion,
+% fluorotoluic-acid: no structure image (image=none), deprotonated [M - H]- ion,
 %     19F NMR, known compound with a reference.
 % ---------------------------------------------------------------------
-\begin{compound}[image=none, formula=C8H7FO2]{10}{2-Fluoro-4-methylbenzoic acid}
+\begin{compound}[image=none, formula=C8H7FO2]{fluorotoluic-acid}{2-Fluoro-4-methylbenzoic acid}
 Methyl 2-fluoro-4-methylbenzoate \reagent{C9H9FO2}{1.00 mmol} was
 dissolved in THF/\chem{H2O} (3:1, 4~mL), and LiOH·\chem{H2O}
 \reagent{LiH3O2}{2.0} was added in one portion. After stirring at room
 temperature for 6~h, the mixture was acidified to pH~2 with 1~M aqueous
 HCl and extracted with EtOAc (3 × 10~mL). The combined organic layers
-were dried over \chem{Na2SO4} and concentrated to give \cmpd{10} as a
+were dried over \chem{Na2SO4} and concentrated to give \cmpd{fluorotoluic-acid} as a
 white solid \yield{139} without further purification.
 \MP{176-178}
 \HNMR{400}{DMSO-d6}{12.93 (br s, 1H), 7.78 (t, J = 7.9 Hz, 1H), 7.18 (d, J = 8.0 Hz, 1H), 7.11 (d, J = 11.9 Hz, 1H), 2.36 (s, 3H)}
@@ -382,18 +383,18 @@ white solid \yield{139} without further purification.
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 11: stereodescriptors in the name, limiting reagent set with mmol=
+% cyclopropane-ester: stereodescriptors in the name, limiting reagent set with mmol=
 %     (it is only mentioned at the end of the text), M= for a catalyst
 %     whose formula is awkward, HPLC with a given ee, \dataline for the dr.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C12H14O2, mmol=1.00]{11}{Ethyl (1R,2R)-2-phenylcyclopropane-1-carboxylate}
+\begin{compound}[formula=C12H14O2, mmol=1.00]{cyclopropane-ester}{Ethyl (1R,2R)-2-phenylcyclopropane-1-carboxylate}
 Styrene \reagent[d=0.906]{C8H8}{5.0} and the chiral dirhodium catalyst
 \reagent[M=441.99]{Rh2L4}{1 mol\%} were dissolved in dry \chem{CH2Cl2}
 (5~mL) under argon. A solution of ethyl diazoacetate
 \reagent[d=1.085]{C4H6N2O2}{1.00 mmol} in \chem{CH2Cl2} (5~mL) was added
 over 4~h by syringe pump at 0~°C. After stirring for a further 1~h, the
 mixture was concentrated and purified by flash column chromatography
-(hexane/EtOAc 40:1) to give \cmpd{11} as a colourless oil \yield{160}.
+(hexane/EtOAc 40:1) to give \cmpd{cyclopropane-ester} as a colourless oil \yield{160}.
 \Rf{0.38}{hexane/EtOAc 20:1}
 \alphaD{+312}{1.1}{CHCl3}
 \dataline{dr > 20:1 (\textit{trans}:\textit{cis}, crude \textsuperscript{1}H NMR)}
@@ -404,12 +405,12 @@ mixture was concentrated and purified by flash column chromatography
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 12: 1H- in the name is italicised automatically, image file found
+% benzylindole-aldehyde: 1H- in the name is italicised automatically, image file found
 %     automatically (images/12.pdf), NaH dispersion weighed in with M=,
 %     elemental analysis including nitrogen. NaH is mentioned before the
 %     limiting reagent, so the scale is given in the options (mmol=1.00).
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C16H13NO, mmol=1.00]{12}{1-Benzyl-1H-indole-3-carbaldehyde}
+\begin{compound}[formula=C16H13NO, mmol=1.00]{benzylindole-aldehyde}{1-Benzyl-1H-indole-3-carbaldehyde}
 A suspension of NaH (60\% dispersion in mineral oil)
 \reagent[M=40.0]{NaH}{1.2} in dry DMF (5~mL) was cooled to 0~°C, and
 indole-3-carbaldehyde \reagent{C9H7NO}{1.00 mmol} was added in small
@@ -417,7 +418,7 @@ portions. After stirring for 30~min, benzyl bromide
 \reagent[d=1.438]{C7H7Br}{1.2} was added dropwise, and the mixture was
 stirred at room temperature for 3~h. The reaction was quenched with
 water (20~mL), and the precipitate was collected by filtration and
-recrystallised from EtOH to give \cmpd{12} as an off-white solid
+recrystallised from EtOH to give \cmpd{benzylindole-aldehyde} as an off-white solid
 \yield{212}.
 \Rf{0.30}{hexane/EtOAc 2:1}
 \MP{98-100}
@@ -428,10 +429,10 @@ recrystallised from EtOH to give \cmpd{12} as an off-white solid
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 13: structure on the right (side=right), 29Si NMR, EI ionisation with a
+% tms-alkyne: structure on the right (side=right), 29Si NMR, EI ionisation with a
 %     radical cation (ion=M+.), two catalysts given in mol%.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C11H14Si, side=right]{13}{Trimethyl(phenylethynyl)silane}
+\begin{compound}[formula=C11H14Si, side=right]{tms-alkyne}{Trimethyl(phenylethynyl)silane}
 Iodobenzene \reagent[d=1.823]{C6H5I}{1.00 mmol},
 Pd(\chem{PPh3})\textsubscript{2}\chem{Cl2}
 \reagent{C36H30Cl2P2Pd}{2 mol\%} and CuI \reagent{CuI}{4 mol\%} were
@@ -439,7 +440,7 @@ placed in a Schlenk tube under argon, and dry \chem{Et3N} (4~mL) was
 added. Trimethylsilylacetylene \reagent[d=0.695]{C5H10Si}{1.2} was added
 dropwise, and the mixture was stirred at room temperature for 6~h. The
 suspension was filtered through a short plug of Celite, concentrated and
-purified by flash column chromatography (hexane) to give \cmpd{13} as a
+purified by flash column chromatography (hexane) to give \cmpd{tms-alkyne} as a
 pale yellow oil \yield{157}.
 \Rf{0.75}{hexane}
 \HNMR{400}{CDCl3}{7.49-7.44 (m, 2H), 7.33-7.28 (m, 3H), 0.26 (s, 9H)}
@@ -449,16 +450,16 @@ pale yellow oil \yield{157}.
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 14: homocoupling, so two substrate molecules give one product: the
+% diphenyldiyne: homocoupling, so two substrate molecules give one product: the
 %     yield is corrected with ratio=0.5. A small volume is printed in
 %     microlitres, and the elemental analysis has no nitrogen.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C16H10, data=runin]{14}{1,4-Diphenylbuta-1,3-diyne}
+\begin{compound}[formula=C16H10, data=runin]{diphenyldiyne}{1,4-Diphenylbuta-1,3-diyne}
 Phenylacetylene \reagent[d=0.930]{C8H6}{1.00 mmol}, CuI
 \reagent{CuI}{10 mol\%} and TMEDA \reagent[d=0.775]{C6H16N2}{20 mol\%}
 were stirred in acetone (5~mL) under an oxygen atmosphere (balloon) at
 room temperature for 8~h. The mixture was filtered through silica gel,
-concentrated and recrystallised from EtOH to give \cmpd{14} as colourless
+concentrated and recrystallised from EtOH to give \cmpd{diphenyldiyne} as colourless
 needles \yield[ratio=0.5]{96}.
 \Rf{0.70}{hexane}
 \MP{86-88}
@@ -469,15 +470,15 @@ needles \yield[ratio=0.5]{96}.
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 6: equivalents printed for every reagent (showequiv), a reagent given
+% methoxyacrylamide: equivalents printed for every reagent (showequiv), a reagent given
 %    as a solution of known molarity (c=), elemental analysis.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C12H15NO2, showequiv]{6}{(E)-3-(4-Methoxyphenyl)-N,N-dimethylacrylamide}
+\begin{compound}[formula=C12H15NO2, showequiv]{methoxyacrylamide}{(E)-3-(4-Methoxyphenyl)-N,N-dimethylacrylamide}
 Following \procref{A}, 4-methoxycinnamic acid \reagent{C10H10O3}{1.00 mmol},
 EDC·HCl \reagent{C8H18ClN3}{1.2}, HOBt \reagent{C6H5N3O}{1.2} and
 dimethylamine \reagent[c=2]{C2H7N}{1.5} were stirred in \chem{CH2Cl2}
 (5~mL) at room temperature for 12~h. Flash column chromatography
-(hexane/EtOAc 1:1) gave \cmpd{6} as white crystals \yield{176}.
+(hexane/EtOAc 1:1) gave \cmpd{methoxyacrylamide} as white crystals \yield{176}.
 \Rf{0.25}{hexane/EtOAc 1:1}
 \MP{98-100}
 \HNMR{500}{CDCl3}{7.66 (d, J = 15.4 Hz, 1H), 7.48 (d, J = 8.7 Hz, 2H), 6.89 (d, J = 8.7 Hz, 2H), 6.79 (d, J = 15.4 Hz, 1H), 3.83 (s, 3H), 3.17 (s, 3H), 3.06 (s, 3H)}
@@ -487,17 +488,17 @@ dimethylamine \reagent[c=2]{C2H7N}{1.5} were stirred in \chem{CH2Cl2}
 \end{compound}
 
 % ---------------------------------------------------------------------
-% 15: data in one running paragraph, known compound with a reference,
+% benzylacetamide: data in one running paragraph, known compound with a reference,
 %     three reagents added in sequence.
 % ---------------------------------------------------------------------
-\begin{compound}[formula=C9H11NO, data=runin]{15}{N-Benzylacetamide}
+\begin{compound}[formula=C9H11NO, data=runin]{benzylacetamide}{N-Benzylacetamide}
 To a solution of benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} in dry
 \chem{CH2Cl2} (5~mL) at 0~°C were added \chem{Et3N}
 \reagent[d=0.726]{C6H15N}{1.5} and, dropwise, acetic anhydride
 \reagent[d=1.082]{C4H6O3}{1.2}. The mixture was stirred at room
 temperature for 2~h, washed with 1~M aqueous HCl and saturated aqueous
 \chem{NaHCO3}, dried over \chem{Na2SO4} and concentrated to give
-\cmpd{15} as a white solid \yield{134} without further purification.
+\cmpd{benzylacetamide} as a white solid \yield{134} without further purification.
 \Rf{0.20}{hexane/EtOAc 1:2}
 \MP{60-62}
 \HNMR{400}{CDCl3}{7.36-7.26 (m, 5H), 5.78 (br s, 1H), 4.42 (d, J = 5.7 Hz, 2H), 2.02 (s, 3H)}
@@ -507,21 +508,16 @@ temperature for 2~h, washed with 1~M aqueous HCl and saturated aqueous
 \end{compound}
 
 % =====================================================================
-\section{Automatic numbering}
-% With numbering=auto the first argument of the environment is no longer
-% the printed number but a key of your own choosing, and the numbers are
-% handed out in the order the compounds appear. There are two independent
-% series: the main one (1, 2, 3 ...) for the compounds that also appear in
-% the paper, and the SI one (S1, S2, S3 ...) for those that only appear
-% here -- the key si picks the second. References with \cmpd{key} pick up
-% the number, forwards as well as backwards, and the structure is looked
-% up as images/<key>.pdf, so inserting a compound later renames no file
-% and invalidates no reference. number=12a forces one compound to a number
-% of its own without disturbing either count.
+\section{The rest of the numbering}
+% Every compound in this document is numbered by the package: the first
+% argument of the environment is only a key of your own, and the numbers
+% above were handed out in order of appearance. This section shows the
+% three things that go with it: the SI series (the key si), a compound
+% that keeps a number of its own (number=12a), and a family whose members
+% share one number and are lettered a, b, c (family=<name>). \cmpds{...}
+% then refers to several compounds at once, collapsing consecutive ones
+% into ranges.
 % =====================================================================
-\begingroup
-\siprocsetup{numbering=auto}
-
 \begin{compound}[si, formula=C4H9N3O2, image=none]{peg2-azide}{2-(2-Azidoethoxy)ethanol}
 2-(2-Chloroethoxy)ethanol \reagent[d=1.198]{C4H9ClO2}{1.00 mmol} and sodium
 azide \reagent{NaN3}{2.0} were stirred in DMF (5~mL) at 80~°C for 12~h. The
@@ -564,15 +560,43 @@ treated with \chem{Et3N} \reagent[d=0.726]{C6H15N}{1.5} and benzoyl chloride
 \begin{compound}[formula=C13H10BrNO, image=none, number=12a]{forced-number}{A compound that keeps its own number}
 Its number was set with \texttt{number=12a}, so neither count is disturbed.
 Prepared from 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} as described
-for \cmpd{3a} \yield{235}.
+for \cmpd{bromoanilide} \yield{235}.
 \end{compound}
 
-\begin{compound}[formula=C9H11NO, image=none]{main-series}{A compound of the main series}
-This one carries no \texttt{si} key, so it takes its number from the main
-series and becomes \cmpd{main-series}, while the three compounds above it
-are \cmpd{peg2-azide}, \cmpd{peg2-amine} and \cmpd{peg2-benzamide}.
-Prepared from benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} \yield{134}.
+% A family: the three amides share one number and are lettered in the
+% order they appear. \cmpds collapses a list of compounds into ranges.
+\begin{compound}[family=anilides, formula=C13H11NO, image=none]{anilide-h}{N-Phenylbenzamide}
+Following \procref{A}, benzoic acid \reagent{C7H6O2}{1.00 mmol} and aniline
+\reagent[d=1.022]{C6H7N}{1.1} gave \cmpd{anilide-h} as a white solid
+\yield{177}.
+\Rf{0.35}{hexane/EtOAc 3:1}
+\HNMR{400}{CDCl3}{7.86-7.82 (m, 2H), 7.78 (br s, 1H), 7.65-7.60 (m, 2H), 7.56-7.50 (m, 1H), 7.49-7.43 (m, 2H), 7.40-7.34 (m, 2H), 7.18-7.12 (m, 1H)}
+\HRMS{}{}{198.0910}
 \end{compound}
-\endgroup
+
+\begin{compound}[family=anilides, formula=C14H13NO, image=none]{anilide-me}{4-Methyl-N-phenylbenzamide}
+As for \cmpd{anilide-h}, from 4-methylbenzoic acid \reagent{C8H8O2}{1.00 mmol}
+\yield{190}.
+\Rf{0.36}{hexane/EtOAc 3:1}
+\HNMR{400}{CDCl3}{7.80-7.74 (m, 2H), 7.75 (br s, 1H), 7.64-7.58 (m, 2H), 7.30-7.24 (m, 4H), 7.16-7.10 (m, 1H), 2.42 (s, 3H)}
+\HRMS{}{}{212.1068}
+\end{compound}
+
+\begin{compound}[family=anilides, formula=C14H13NO2, image=none]{anilide-ome}{4-Methoxy-N-phenylbenzamide}
+As for \cmpd{anilide-h}, from 4-methoxybenzoic acid
+\reagent{C8H8O3}{1.00 mmol} \yield{205}.
+\Rf{0.30}{hexane/EtOAc 3:1}
+\HNMR{400}{CDCl3}{7.86-7.80 (m, 2H), 7.74 (br s, 1H), 7.64-7.58 (m, 2H), 7.38-7.32 (m, 2H), 7.16-7.10 (m, 1H), 6.98-6.92 (m, 2H), 3.87 (s, 3H)}
+\HRMS{}{}{228.1017}
+\end{compound}
+
+The three anilides are \cmpds{anilide-ome, anilide-h, anilide-me} --- written
+in that order on purpose, to show that \verb|\cmpds| sorts them and collapses
+them into a range. It works the same way on the plain numbers of the main
+series: compounds \cmpds{boc-benzylamine, tripeptide, methoxybiphenyl,
+benzylphosphonate} are four consecutive ones, while
+\cmpds{bromoanilide, cbs-alcohol, tripeptide, benzylphosphonate} has a gap in
+it and \cmpds{anilide-me, benzylacetamide, peg2-azide, anilide-h, peg2-amine}
+mixes both series.
 
 \end{document}
