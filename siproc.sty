@@ -1,7 +1,7 @@
 %% =====================================================================
 %%  siproc.sty  --  typesetting experimental procedures (Supporting
 %%                  Information) with minimal manual editing
-%%  Version 5.0 (2026/12/12)
+%%  Version 5.2 (2026/12/12)
 %%  Engine: pdfLaTeX (classic latex + dvips also works, with .eps images)
 %%
 %%  Copyright (C) 2026 <YOUR NAME>
@@ -28,6 +28,28 @@
 %%      \HRMS{}{}{276.0022}               % formula taken from formula=
 %%      \EA{C 56.40, H 3.71, N 5.01}      % calculated values are computed
 %%    \end{compound}
+%%
+%%  NUMBERING
+%%    By default the first argument of the environment is the number that
+%%    gets printed (manual numbering).  With \siprocsetup{numbering=auto}
+%%    it becomes a key of your own instead, and the numbers are handed out
+%%    in the order the compounds appear.  There are TWO independent series:
+%%      main (default)  1, 2, 3 ...    the compounds that are in the paper
+%%      si              S1, S2, S3 ... the ones that only appear here
+%%    Pick the SI series for one compound with the key si:
+%%      \begin{compound}[formula=C13H10BrNO]{amide}{4-Bromo-N-phenyl...}
+%%        -> "4-Bromo-N-phenylbenzamide (2)"
+%%      \begin{compound}[si, formula=C4H9N3O2]{peg2-azide}{2-(2-Azido...}
+%%        -> "2-(2-Azidoethoxy)ethanol (S1)"
+%%    \cmpd{peg2-azide} then prints S1 anywhere in the text (forwards too,
+%%    after the second LaTeX run), and the structure is looked up as
+%%    <imagedir>/peg2-azide.pdf, so inserting a compound later renames no
+%%    file and invalidates no reference.
+%%    numberformat / siformat are your own code with #1 = the bare number
+%%    (defaults {#1} and {S#1}); numberfrom / sifrom start a series at a
+%%    given number; number=12a forces one compound to that number and
+%%    leaves both counts untouched.  The counters are called
+%%    siproccompound and siproccompoundsi.
 %%
 %%  STRUCTURE IMAGE
 %%    Looked up automatically as <imagedir>/<number>.(pdf|png|jpg|jpeg),
@@ -112,11 +134,13 @@
 %%    ionization, electron, ppmlimit, mzdigits, temp, datafont,
 %%    labelprefix, showequiv, parens, massdigits, voldigits, moldigits,
 %%    yielddigits, ealimit, eedigits, heading, hrmsformat, mplabel,
-%%    procname, knowntext, checks
+%%    procname, knowntext, checks, numbering=manual|auto, series=main|si,
+%%    numberformat, siformat, numberfrom, sifrom
+%%    per compound also: number, si
 %%    per compound only: image, label, formula, mmol
 %% =====================================================================
 \NeedsTeXFormat{LaTeX2e}[2021/06/01]
-\ProvidesExplPackage{siproc}{2026/12/12}{5.0}
+\ProvidesExplPackage{siproc}{2026/12/12}{5.2}
   {Experimental procedures for Supporting Information}
 
 \RequirePackage{graphicx}
@@ -200,6 +224,11 @@
 \tl_new:N \l__siproc_img_tl
 \tl_new:N \l__siproc_label_tl
 \tl_new:N \l__siproc_number_tl
+\tl_new:N \l__siproc_printnum_tl
+\tl_new:N \l__siproc_fixednum_tl
+\tl_new:N \l__siproc_ref_tl
+\bool_new:N \l__siproc_auto_bool
+\bool_new:N \l__siproc_si_bool
 \tl_new:N \l__siproc_name_tl
 \tl_new:N \l__siproc_cformula_tl
 \tl_new:N \l__siproc_toc_tl
@@ -496,9 +525,35 @@
     checks      .bool_set:N = \l__siproc_checks_bool ,
     checks      .default:n  = true ,
 
+    % numbering: manual means the first argument is the printed number,
+    % auto means it is only a key and the number is handed out in order
+    numbering .choice: ,
+    numbering / manual .code:n = \bool_set_false:N \l__siproc_auto_bool ,
+    numbering / auto   .code:n = \bool_set_true:N  \l__siproc_auto_bool ,
+    auto .meta:n = { numbering = auto } ,
+    auto .value_forbidden:n = true ,
+    numberformat .code:n =
+      \cs_set:Npn \__siproc_number_format:n ##1 {#1} ,
+    siformat .code:n =
+      \cs_set:Npn \__siproc_si_format:n ##1 {#1} ,
+    numberfrom .code:n =
+      \setcounter { siproccompound } { \int_eval:n { #1 - 1 } } ,
+    sifrom .code:n =
+      \setcounter { siproccompoundsi } { \int_eval:n { #1 - 1 } } ,
+
+    % which of the two series a compound belongs to
+    series .choice: ,
+    series / main .code:n = \bool_set_false:N \l__siproc_si_bool ,
+    series / si   .code:n = \bool_set_true:N  \l__siproc_si_bool ,
+    si   .meta:n = { series = si } ,
+    si   .value_forbidden:n = true ,
+    main .meta:n = { series = main } ,
+    main .value_forbidden:n = true ,
+
     % keys that only make sense for a single compound
     image   .tl_set:N = \l__siproc_img_tl ,
     label   .tl_set:N = \l__siproc_label_tl ,
+    number  .tl_set:N = \l__siproc_fixednum_tl ,
     formula .tl_set:N = \l__siproc_cformula_tl ,
     mmol    .code:n   =
       {
@@ -579,6 +634,8 @@
     ealimit     = 0.4 ,
     eedigits    = 0 ,
     checks      = true ,
+    numbering   = manual ,
+    series      = main ,
   }
 
 \IfFormatAtLeastTF { 2022-06-01 }
@@ -801,6 +858,15 @@
       { \tl_to_str:N #1 } { }
     \tl_clear:N #1
   }
+
+% Two independent series of compound numbers: the main one (1, 2, 3 ...)
+% for the compounds that also appear in the paper, and the SI one
+% (S1, S2, S3 ...) for those that only appear here.  Both formats are user
+% code with #1 = the bare number.
+\newcounter { siproccompound }
+\newcounter { siproccompoundsi }
+\cs_new:Npn \__siproc_number_format:n #1 { #1 }
+\cs_new:Npn \__siproc_si_format:n #1 { S #1 }
 
 \prg_new_protected_conditional:Npnn \__siproc_if_number:n #1 { T, F, TF }
   {
@@ -1028,7 +1094,7 @@
     \bool_if:NT \l__siproc_toc_bool
       { \addcontentsline { toc } { subsection } {#3} }
   }
-\cs_generate_variant:Nn \__siproc_label_toc:nnn { VnV , xnV }
+\cs_generate_variant:Nn \__siproc_label_toc:nnn { VnV , VVV , xnV }
 
 % =====================================================================
 %  The compound environment
@@ -1042,11 +1108,40 @@
     \par
     \tl_clear:N \l__siproc_img_tl
     \tl_clear:N \l__siproc_label_tl
+    \tl_clear:N \l__siproc_fixednum_tl
     \tl_clear:N \l__siproc_cformula_tl
     \bool_gset_false:N \g__siproc_base_bool
     \fp_gzero:N \g__siproc_base_fp
+    % #2 is the key: it names the label, the image file and the warnings.
+    % What gets printed is \l__siproc_printnum_tl, which with
+    % numbering=auto comes from the counter instead.
     \tl_set:Nn \l__siproc_number_tl {#2}
     \keys_set:nn { siproc } {#1}
+    \tl_if_blank:VTF \l__siproc_fixednum_tl
+      {
+        \bool_if:NTF \l__siproc_auto_bool
+          {
+            \bool_if:NTF \l__siproc_si_bool
+              {
+                \stepcounter { siproccompoundsi }
+                \tl_set:Nx \l__siproc_printnum_tl
+                  {
+                    \__siproc_si_format:n
+                      { \int_use:N \c@siproccompoundsi }
+                  }
+              }
+              {
+                \stepcounter { siproccompound }
+                \tl_set:Nx \l__siproc_printnum_tl
+                  {
+                    \__siproc_number_format:n
+                      { \int_use:N \c@siproccompound }
+                  }
+              }
+          }
+          { \tl_set:Nn \l__siproc_printnum_tl {#2} }
+      }
+      { \tl_set_eq:NN \l__siproc_printnum_tl \l__siproc_fixednum_tl }
     \bool_set_true:N \l__siproc_inside_bool
     \bool_gset_false:N \g__siproc_items_bool
     \__siproc_prepare_image:n {#2}
@@ -1084,15 +1179,21 @@
     \tl_if_blank:nTF {#2}
       { \tl_set_eq:NN \l__siproc_toc_tl \l__siproc_name_tl }
       {
-        \tl_set:Nn \l__siproc_toc_tl { \protect \numberline { \textbf {#2} } }
+        \tl_set:Nx \l__siproc_toc_tl
+          {
+            \exp_not:N \protect \exp_not:N \numberline
+              { \exp_not:N \textbf { \exp_not:V \l__siproc_printnum_tl } }
+          }
         \tl_put_right:NV \l__siproc_toc_tl \l__siproc_name_tl
       }
     \group_begin:
       \raggedright
       \noindent
       \cs_if_exist_use:N \phantomsection
-      \__siproc_label_toc:VnV \l__siproc_label_tl {#2} \l__siproc_toc_tl
-      \exp_args:NV \__siproc_header:nn \l__siproc_name_tl {#2}
+      \__siproc_label_toc:VVV \l__siproc_label_tl \l__siproc_printnum_tl
+        \l__siproc_toc_tl
+      \exp_args:NVV \__siproc_header:nn \l__siproc_name_tl
+        \l__siproc_printnum_tl
       \par
     \group_end:
     \nobreak
@@ -1114,15 +1215,12 @@
 % Reference to a compound in the text: \cmpd{3a}
 \NewDocumentCommand \cmpd { m }
   {
-    \cs_if_exist:cTF { r@ \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
-      {
-        \cs_if_exist:NTF \hyperref
-          {
-            \hyperref [ \l__siproc_labelprefix_tl \tl_to_str:n {#1} ]
-              { \textbf {#1} }
-          }
-          { \textbf {#1} }
-      }
+    \tl_set:Nx \l__siproc_ref_tl
+      { \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
+    \bool_lazy_or:nnTF
+      { \cs_if_exist_p:c { r@ \l__siproc_ref_tl } }
+      { \l__siproc_auto_bool }
+      { \textbf { \exp_args:NV \ref \l__siproc_ref_tl } }
       { \textbf {#1} }
   }
 

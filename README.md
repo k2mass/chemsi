@@ -32,6 +32,11 @@ formatting, the arithmetic and a set of consistency checks.
   out the exact mass itself.
 * **Elemental analysis percentages are computed** from the formula; you only
   type what you measured.
+* **Compound numbers can be handed out by the package**, in two
+  independent series: 1, 2, 3 … for the compounds that are in the paper and
+  S1, S2, S3 … for those that only appear in the SI. You refer to a compound
+  by a name of your own — `peg2-azide` — so inserting one later renumbers
+  everything and renames nothing.
 * **Consistency checks** run on every compound and write to the `.log` only:
   the `1H` integrals are added up and compared with the formula, the number of
   `13C` signals is compared with the carbon count, every peak list is checked
@@ -100,6 +105,49 @@ page: the structure on the left, the procedure wrapped around it, and below it
 `si-sample.tex` in this repository is a complete document with thirteen worked
 examples and a reference table of every command; `si-sample.pdf` is the
 typeset result.
+
+## Numbering
+
+By default the first argument of `compound` is the number that gets printed:
+
+```latex
+\begin{compound}[formula=C13H10BrNO]{3a}{4-Bromo-N-phenylbenzamide}
+```
+
+Switch to automatic numbering and that argument becomes a key of your own,
+while the numbers are handed out in the order the compounds appear. There are
+**two independent series**: the main one for the compounds that also appear in
+the paper, and the SI one for those that only appear here.
+
+```latex
+\siprocsetup{numbering=auto}
+
+\begin{compound}[formula=C13H10BrNO]{bromoamide}{4-Bromo-N-phenylbenzamide}
+...                                       % heading: ... (1)
+\end{compound}
+
+\begin{compound}[si, formula=C4H9N3O2]{peg2-azide}{2-(2-Azidoethoxy)ethanol}
+The azide \cmpd{peg2-azide} ...          % heading: ... (S1)
+\end{compound}
+```
+
+The two counts never interfere: main gives 1, 2, 3 …, SI gives S1, S2, S3 …,
+whatever order the compounds come in. `\cmpd{peg2-azide}` prints **S1**
+anywhere in the document — including before the compound itself, once LaTeX
+has run twice. The structure is looked up as `images/peg2-azide.pdf`, so
+inserting a compound in the middle of a scheme renames no file and
+invalidates no cross-reference.
+
+| key | |
+|---|---|
+| `numbering=auto` | hand out the numbers; `manual` (default) prints the first argument |
+| `si` | put this compound in the SI series (`series=si`; `main` is the default) |
+| `numberformat={#1}`, `siformat={S#1}` | how each series is printed; `#1` is the bare count |
+| `numberfrom=5`, `sifrom=10` | where each series starts |
+| `number=12a` | give one compound a number of its own; neither count is disturbed |
+
+The counters behind the two series are `siproccompound` and
+`siproccompoundsi`, so `\setcounter` works on them too.
 
 ## Commands
 

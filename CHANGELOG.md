@@ -4,6 +4,19 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [semantic versioning](https://semver.org/).
 
+## [5.2] - 2026-12-12
+
+### Added
+- Automatic compound numbering in two independent series: `numbering=auto`
+  turns the first argument of the `compound` environment into a key of your
+  own and hands out the numbers in order of appearance — 1, 2, 3 … for the
+  main series and S1, S2, S3 … for compounds marked with the key `si`.
+  `numberformat` and `siformat` set how each series is printed, `numberfrom`
+  and `sifrom` where each one starts, and `number=` forces a single compound
+  to a number of its own without disturbing either count.
+- `\cmpd` now resolves through `\ref`, so a compound can be referred to before
+  it is defined.
+
 ## [5.0] - 2026-12-12
 
 First public release.

@@ -191,6 +191,7 @@
 \multicolumn{2}{@{}l}{\textit{Shown by the document as a whole}} \\
 & \verb|\nmrline| in \cmpd{8} and \cmpd{12}: the NMR line pasted in one piece \\
 & the consistency checks run on every compound; they write to the \texttt{.log} only \\
+& the last section: \texttt{numbering=auto} hands out the numbers itself in two independent series --- 1, 2, 3 for the compounds of the paper and S1, S2, S3 for the ones that only appear here --- while you refer to them by names of your own \\
 \end{longtable}
 }
 
@@ -504,5 +505,74 @@ temperature for 2~h, washed with 1~M aqueous HCl and saturated aqueous
 \HRMS{}{}{150.0911}
 \known[\textsuperscript{31}]
 \end{compound}
+
+% =====================================================================
+\section{Automatic numbering}
+% With numbering=auto the first argument of the environment is no longer
+% the printed number but a key of your own choosing, and the numbers are
+% handed out in the order the compounds appear. There are two independent
+% series: the main one (1, 2, 3 ...) for the compounds that also appear in
+% the paper, and the SI one (S1, S2, S3 ...) for those that only appear
+% here -- the key si picks the second. References with \cmpd{key} pick up
+% the number, forwards as well as backwards, and the structure is looked
+% up as images/<key>.pdf, so inserting a compound later renames no file
+% and invalidates no reference. number=12a forces one compound to a number
+% of its own without disturbing either count.
+% =====================================================================
+\begingroup
+\siprocsetup{numbering=auto}
+
+\begin{compound}[si, formula=C4H9N3O2, image=none]{peg2-azide}{2-(2-Azidoethoxy)ethanol}
+2-(2-Chloroethoxy)ethanol \reagent[d=1.198]{C4H9ClO2}{1.00 mmol} and sodium
+azide \reagent{NaN3}{2.0} were stirred in DMF (5~mL) at 80~°C for 12~h. The
+mixture was diluted with water (20~mL) and extracted with \chem{Et2O}
+(3 × 10~mL); the combined organic layers were dried over \chem{Na2SO4} and
+concentrated to give \cmpd{peg2-azide} as a colourless oil \yield{120}.
+\Rf{0.40}{hexane/EtOAc 1:1}
+\IR[neat]{3410, 2870, 2098, 1120}
+\HNMR{400}{CDCl3}{3.74-3.70 (m, 2H), 3.68-3.64 (m, 2H), 3.60 (t, J = 4.9 Hz, 2H), 3.40 (t, J = 5.0 Hz, 2H), 2.20 (br s, 1H)}
+\CNMR{101}{CDCl3}{72.4, 70.1, 61.8, 50.7}
+\HRMS[M+Na]{}{}{154.0585}
+\end{compound}
+
+\begin{compound}[si, formula=C4H11NO2, image=none]{peg2-amine}{2-(2-Aminoethoxy)ethanol}
+The azide \cmpd{peg2-azide} \reagent{C4H9N3O2}{1.00 mmol} was dissolved in
+THF/\chem{H2O} (10:1, 5.5~mL), and \chem{PPh3} \reagent{C18H15P}{1.2} was
+added in one portion. After stirring at room temperature for 16~h the
+mixture was concentrated and purified by flash column chromatography
+(\chem{CH2Cl2}/MeOH/\chem{NH4OH} 10:1:0.1) to give \cmpd{peg2-amine} as a
+colourless oil \yield{86}.
+\HNMR{400}{CDCl3}{3.72-3.66 (m, 2H), 3.60-3.52 (m, 4H), 2.88 (t, J = 5.2 Hz, 2H), 2.30 (br s, 3H)}
+\CNMR{101}{CDCl3}{72.6, 72.0, 61.9, 41.9}
+\HRMS{}{}{106.0861}
+\end{compound}
+
+\begin{compound}[si, formula=C11H15NO3, image=none]{peg2-benzamide}{N-[2-(2-Hydroxyethoxy)ethyl]benzamide}
+Following \procref{A} in its acid chloride variant, the amine
+\cmpd{peg2-amine} \reagent{C4H11NO2}{1.00 mmol} in \chem{CH2Cl2} (5~mL) was
+treated with \chem{Et3N} \reagent[d=0.726]{C6H15N}{1.5} and benzoyl chloride
+\reagent[d=1.211]{C7H5ClO}{1.1} at 0~°C. Flash column chromatography
+(EtOAc) gave \cmpd{peg2-benzamide} as a white solid \yield{175}.
+\Rf{0.22}{EtOAc}
+\MP{64-66}
+\HNMR{400}{CDCl3}{7.80-7.76 (m, 2H), 7.52-7.46 (m, 1H), 7.44-7.38 (m, 2H), 6.85 (br s, 1H), 3.75-3.70 (m, 4H), 3.68-3.62 (m, 4H), 2.45 (br s, 1H)}
+\CNMR{101}{CDCl3}{167.8, 134.3, 131.6, 128.6, 127.0, 72.3, 70.2, 61.8, 39.9}
+\HRMS{}{}{210.1121}
+\EA{C 63.00, H 7.30, N 6.75}
+\end{compound}
+
+\begin{compound}[formula=C13H10BrNO, image=none, number=12a]{forced-number}{A compound that keeps its own number}
+Its number was set with \texttt{number=12a}, so neither count is disturbed.
+Prepared from 4-bromobenzoic acid \reagent{C7H5BrO2}{1.00 mmol} as described
+for \cmpd{3a} \yield{235}.
+\end{compound}
+
+\begin{compound}[formula=C9H11NO, image=none]{main-series}{A compound of the main series}
+This one carries no \texttt{si} key, so it takes its number from the main
+series and becomes \cmpd{main-series}, while the three compounds above it
+are \cmpd{peg2-azide}, \cmpd{peg2-amine} and \cmpd{peg2-benzamide}.
+Prepared from benzylamine \reagent[d=0.981]{C7H9N}{1.00 mmol} \yield{134}.
+\end{compound}
+\endgroup
 
 \end{document}
