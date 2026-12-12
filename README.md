@@ -170,8 +170,12 @@ in the order they appear:
 \begin{compound}[family=anilides]{anilide-me}{4-Methyl-N-phenyl...}  % -> 3b
 ```
 
-A family keeps its number, so a member you add much later still becomes `3c`
-instead of starting a new number.
+The family takes one number of the series at its first member, so a member you
+add much later still becomes `3c` instead of starting a new number. The number
+itself is not fixed: it is handed out in the order the compounds appear, so if
+you insert a new plain compound before the anilides, they shift from `3a, 3b`
+to `4a, 4b` on the next run, and every `\cmpd`/`\cmpds` reference to them
+follows.
 
 ### Referring to several at once
 

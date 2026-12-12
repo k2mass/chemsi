@@ -61,8 +61,11 @@
 %%    lettered in the order they appear:
 %%      \begin{compound}[family=anilides]{anilide-h}{N-Phenylbenzamide}
 %%      \begin{compound}[family=anilides]{anilide-me}{4-Methyl-N-phenyl...}
-%%    gives 3a and 3b.  A family keeps its number, so a member added much
-%%    later still becomes 3c rather than starting a new number.
+%%    gives 3a and 3b.  The family takes its number at its first member, so a
+%%    member added much later still becomes 3c rather than starting a new
+%%    number.  That number is not fixed: it is handed out in order of
+%%    appearance, so a plain compound inserted before the family shifts it
+%%    from 3a, 3b to 4a, 4b, and the references follow.
 %%
 %%  SEVERAL COMPOUNDS AT ONCE
 %%    \cmpds{key1, key2, ...} prints them sorted, with consecutive ones
@@ -1185,9 +1188,11 @@
       }
   }
 
-% A member of a family: the family takes one number of the series and its
-% members are lettered a, b, c ... in the order they appear.  A family that
-% comes back later keeps its number.
+% A member of a family: the family takes one number of the series at its first
+% member and its members are lettered a, b, c ... in the order they appear.  A
+% family that comes back later reuses that number; the number itself still
+% follows the order of appearance, so anything inserted before the family
+% pushes it up (3a, 3b -> 4a, 4b).
 \cs_new_protected:Npn \__siproc_family_number:
   {
     \prop_get:NVNTF \g__siproc_fam_num_prop \l__siproc_family_tl
