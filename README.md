@@ -5,8 +5,8 @@
 > computes has been verified against an independent calculation, but check the
 > output against your own data before you rely on it in a publication.
 
-A LaTeX package for typesetting the experimental section of a Supporting
-Information file with as little manual editing as possible.
+A LaTeX package for typesetting the experimental section of a thesis or a
+Supporting Information file with as little manual editing as possible.
 
 You give the structure image, the molecular formula, the amounts you weighed
 in and the data as your instrument prints them. The package does the
@@ -22,7 +22,8 @@ formatting, the arithmetic and a set of consistency checks.
   sit beside the text is centred above it instead.
 * **Amounts and yields are computed** from the molecular formulas, so you type
   `1.2` and get `(240 mg, 1.10 mmol)`. Densities and solution molarities give
-  volumes.
+  volumes, and `showequiv` adds the equivalents of every reagent, worked out
+  from the limiting one.
 * **NMR data are formatted as you paste them.** `J` becomes italic, `J_{CF}`
   becomes a subscript, `7.30-7.25` becomes an en dash, `8.5Hz` becomes
   `8.5 Hz`, `CDCl3` and `DMSO-d6` get their subscripts. A whole line copied
@@ -33,11 +34,12 @@ formatting, the arithmetic and a set of consistency checks.
 * **Elemental analysis percentages are computed** from the formula; you only
   type what you measured.
 * **The compound numbers are handed out by the package**, in two
-  independent series: 1, 2, 3 … for the compounds that are in the paper and
-  S1, S2, S3 … for those that only appear in the SI. Compounds that belong
-  together share a number and are lettered 3a, 3b, 3c. You refer to a
-  compound by a name of your own — `peg2-azide` — so inserting one later
-  renumbers everything and renames nothing.
+  independent series: 1, 2, 3 … for the compounds of the thesis chapters or
+  the paper, and S1, S2, S3 … (or A1, A2, A3 …) for those that only appear in
+  the appendix or the supporting information. Compounds that belong together
+  share a number and are lettered 3a, 3b, 3c. You refer to a compound by a
+  name of your own — `peg2-azide` — so inserting one later renumbers
+  everything and renames nothing, families included.
 * **References collapse into ranges by themselves**: `\cmpds` turns a list of
   compounds into `1–3, 5–7` or `3a–c, 3g`, in the right order whatever order
   you typed them in.
@@ -45,7 +47,10 @@ formatting, the arithmetic and a set of consistency checks.
   the `1H` integrals are added up and compared with the formula, the number of
   `13C` signals is compared with the carbon count, every peak list is checked
   for decreasing shifts, a calculated *m/z* you supply is checked against the
-  formula, and found values are checked against the ppm and EA limits.
+  formula, and found values are checked against the ppm and EA limits. Where
+  the formula is not the right yardstick — NH and OH protons that exchanged in
+  MeOH-d4, `13C` signals doubled by rotamers — `hcount` and `ccount` say what
+  is really there, and the check goes on working against that number.
 
 Nothing in the output depends on a particular journal: every label and every
 line format can be redefined with a key.
@@ -261,6 +266,8 @@ the optional argument of the environment, or as package options.
 | key | default | |
 |---|---|---|
 | `formula` | — | molecular formula of the compound; drives `\yield`, `\HRMS`, `\EA` and the checks |
+| `hcount` | from `formula` | what the `1H` integrals should add up to; `none` switches that check off |
+| `ccount` | from `formula` | how many `13C` signals there should be; `none` switches that check off |
 | `image` | the compound number | other file name, or `none` |
 | `imagedir` | `images/` | where the structures live |
 | `imagewidth`, `imageheight` | `0.32\linewidth`, `5.5cm` | bounds of a wrapped structure |
@@ -273,11 +280,11 @@ the optional argument of the environment, or as package options.
 | `autoname` | `true` | italicise *N*-, *tert*-, (*E*)-, 1*H*- … in names |
 | `toc` | `false` | list the compounds in the table of contents |
 | `mmol` | — | the scale, when the limiting reagent is not mentioned first |
-| `showequiv`, `parens` | `false`, `true` | how `\reagent` prints |
+| `showequiv`, `parens` | `false`, `true` | print the equivalents of every reagent; parentheses around the amounts |
 | `ion`, `ionization` | `M+H`, `ESI` | defaults for `\HRMS` |
 | `checks` | `true` | the consistency checks |
 | `ppmlimit`, `ealimit` | `5`, `0.4` | when to complain about a deviation |
-| `mzdigits`, `massdigits`, `voldigits`, `moldigits`, `yielddigits`, `eedigits` | `4`, `3`, `2`, `3`, `0`, `0` | digits and significant figures |
+| `mzdigits`, `massdigits`, `voldigits`, `moldigits`, `yielddigits`, `eedigits`, `equivdigits` | `4`, `3`, `2`, `3`, `0`, `0`, `2` | digits and significant figures |
 | `missing` | `box` | `none` leaves no placeholder for a missing image |
 | `labelprefix` | `cmpd:` | prefix of the generated `\label`s |
 | `heading`, `hrmsformat`, `procname`, `mplabel`, `knowntext` | — | redefine any label or line format |
@@ -302,6 +309,23 @@ Package siproc Warning: Compound '12': found and calculated m/z differ by
 
 Exchangeable protons you left out are a normal reason for the first one, so
 the checks are advice, not errors.
+
+### When the formula is not the right yardstick
+
+Two situations come up constantly and the formula cannot know about either:
+the NH and OH protons exchange in MeOH-d4 or D2O and never reach the
+integrals, and rotamers double or triple some of the `13C` signals. Give the
+number you actually have and the warning goes away:
+
+```latex
+\begin{compound}[formula=C13H23N3O2, hcount=21]{12}{...}   % 2 NH not observed
+\begin{compound}[formula=C18H26N2O5, ccount=24]{13}{...}   % rotamers
+```
+
+This is not the same as switching the check off: the number still has to
+match, so if you edit the peak list later and the count changes, the warning
+comes back. `hcount=none` and `ccount=none` do switch that one check off for
+the compound, and both keys also work without `formula`.
 
 ## Licence
 

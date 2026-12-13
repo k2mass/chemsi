@@ -187,6 +187,7 @@
 \cmpd{diphenyldiyne} & homocoupling yield (\texttt{ratio=0.5}); volume in \textmu L; EA without nitrogen \\
 \cmpd{methoxyacrylamide} & equivalents printed for every reagent (\texttt{showequiv}); a reagent as a solution of known molarity (\texttt{c=}); EA \\
 \cmpd{benzylacetamide} & three reagents in sequence; running data paragraph; known compound with a reference \\
+\cmpd{boc-prolinamide} & the NH exchanged in \chem{CD3OD} (\texttt{hcount=23}) and rotamers double most of the \textsuperscript{13}C~signals (\texttt{ccount=21}); without those two keys the checks would report both \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Shown by the document as a whole}} \\
 & \verb|\nmrline| in \cmpd{methoxybiphenyl} and \cmpd{benzylindole-aldehyde}: the NMR line pasted in one piece \\
@@ -505,6 +506,30 @@ temperature for 2~h, washed with 1~M aqueous HCl and saturated aqueous
 \CNMR{101}{CDCl3}{170.1, 138.3, 128.8, 127.9, 127.6, 43.8, 23.3}
 \HRMS{}{}{150.0911}
 \known[\textsuperscript{31}]
+\end{compound}
+
+% ---------------------------------------------------------------------
+% boc-prolinamide: the two cases where the molecular formula is not the
+%     right yardstick for the checks. The spectrum was run in MeOH-d4, so
+%     the amide NH is not in the integrals (23 H instead of the 24 H of
+%     the formula), and the Boc group makes the compound a mixture of
+%     rotamers, so 21 13C signals are resolved for 17 carbons. hcount and
+%     ccount say what is really there; the checks still compare against
+%     those numbers, they are not switched off.
+% ---------------------------------------------------------------------
+\begin{compound}[image=none, formula=C17H24N2O3, hcount=23, ccount=21]%
+  {boc-prolinamide}{tert-Butyl (2S)-2-(benzylcarbamoyl)pyrrolidine-1-carboxylate}
+Following \procref{A}, \cname{N-(tert-butoxycarbonyl)-L-proline}
+\reagent{C10H17NO4}{1.00 g} and benzylamine
+\reagent[d=0.981, equiv]{C7H9N}{0.56 mL} gave, after flash chromatography
+(hexane/EtOAc 1:1), \cmpd{boc-prolinamide} as a colourless foam
+\yield{1.19 g}.
+\Rf{0.31}{hexane/EtOAc 1:1}
+\alphaD{-68.4}{0.52}{CHCl3}
+\HNMR{400}{CD3OD}{7.35-7.22 (m, 5H), 4.41 (d, J = 15.2 Hz, 1H), 4.35 (d, J = 15.2 Hz, 1H), 4.20 (dd, J = 8.4, 3.6 Hz, 1H), 3.50-3.38 (m, 2H), 2.25-2.10 (m, 1H), 1.95-1.80 (m, 3H), 1.45 (s, 9H)}
+\CNMR{101}{CDCl3}{172.5, 171.9, 156.2, 154.8, 138.3, 138.1, 128.7, 128.6, 127.5, 127.4, 127.3, 127.2, 80.4, 80.1, 60.5, 59.8, 47.2, 46.9, 28.5, 28.4, 24.6}
+\IR{3310, 2975, 1690, 1655, 1530, 1160}
+\HRMS{}{}{305.1857}
 \end{compound}
 
 % =====================================================================

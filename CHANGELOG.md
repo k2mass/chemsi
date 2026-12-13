@@ -4,6 +4,24 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [semantic versioning](https://semver.org/).
 
+## [6.2] - 2026-12-13
+
+### Added
+- `hcount` and `ccount` keys: the expected 1H integral sum and the expected
+  number of 13C signals. For exchangeable protons (MeOH-d4, D2O) and for
+  rotamers, where the molecular formula is not the right yardstick. The
+  number still has to match, so the check keeps working; `none` switches it
+  off. Both work with or without `formula`.
+
+### Changed
+- The 1H and 13C count checks now also run when no `formula` is given, as
+  long as `hcount` or `ccount` is.
+- `equiv` and `showequiv` now also print the equivalents of a reagent given
+  as an absolute amount (mg, g, mL, mmol), worked out from the limiting
+  reagent. Until now they only repeated an equivalent number that was typed
+  in, so a reagent weighed in never showed its equivalents. New key
+  `equivdigits` (default 2) sets the decimals.
+
 ## [6.1] - 2026-12-12
 
 ### Added
