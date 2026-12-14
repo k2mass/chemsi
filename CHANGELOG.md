@@ -4,6 +4,37 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [semantic versioning](https://semver.org/).
 
+## [7.0] - 2026-12-14
+
+### Changed
+- **Compounds are numbered in the order the text first mentions them**
+  (`numbering=mention`, the new default): `\cmpd`, `\cmpds`, a scheme or the
+  compound environment itself, whichever comes first. In a thesis the results
+  chapter decides the numbers and the experimental part follows them. Series,
+  family and forced numbers are carried in the `.aux` file, so the numbers
+  are final from the second run on; a rerun message says when they changed.
+  The behaviour of earlier versions is still there as `numbering=auto`.
+- Family members are lettered in the order of first mention.
+
+### Added
+- **Compound numbers in drawings.** `TMP1`, `TMP2` … written in a PDF drawing
+  are covered and replaced by the current compound numbers. The new script
+  `siproc-tmp.lua` (run with `texlua`, part of every TeX distribution) finds
+  the placeholders and writes `siproc-placeholders.tex` next to the drawings;
+  with `--shell-escape` the package runs it by itself. A drawing changed after
+  the scan is detected by its checksum and left alone with a warning.
+  In a compound's own image TMP1 is the compound; `replace={...}` in
+  `compound` and `procedure`, and the new `\cmpdgraphics`, map placeholders
+  to compounds. Keys `placeholders` and `placeholdersize`.
+- `\declarecompound[keys]{key}` for numbered compounds without an
+  experimental entry (commercial starting materials and the like).
+- A `\cmpd` key that never appears in a compound environment or a
+  `\declarecompound` is reported at the end of the run (a typo would
+  otherwise quietly take a number).
+- `\cmpd` and `\cmpds` in section titles: reading the table of contents is not
+  a mention, and PDF bookmarks show the numbers instead of the keys.
+- The package now loads `color` (for covering the placeholders).
+
 ## [6.2] - 2026-12-13
 
 ### Added

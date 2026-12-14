@@ -27,6 +27,11 @@
 % column type for the reference tables
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
+% A numbered compound without an experimental part of its own (here a
+% commercial starting material): it gets its number where the text first
+% mentions it, like every other compound.
+\declarecompound[si]{peg2-chloride}
+
 \begin{document}
 
 \tableofcontents
@@ -192,8 +197,9 @@
 \multicolumn{2}{@{}l}{\textit{Shown by the document as a whole}} \\
 & \verb|\nmrline| in \cmpd{methoxybiphenyl} and \cmpd{benzylindole-aldehyde}: the NMR line pasted in one piece \\
 & the consistency checks run on every compound; they write to the \texttt{.log} only \\
-& every compound in this document: the package hands out the numbers itself, in two independent series --- 1, 2, 3 for the compounds of the paper and S1, S2, S3 for the ones that only appear here --- while you refer to them by names of your own \\
-& \texttt{family=} in the last section: a set of compounds sharing one number, lettered 14a, 14b, 14c, and \verb|\cmpds| collapsing a list into ranges \\
+& every compound in this document: the package hands out the numbers itself, in the order the text first mentions the compounds, in two independent series --- 1, 2, 3 for the compounds of the paper and S1, S2, S3 for the ones that only appear here --- while you refer to them by names of your own \\
+& the last section: a scheme whose drawing says TMP1--TMP4, filled in with the compound numbers (\verb|\cmpdgraphics|); the scheme is the first mention, so the entries after it come in the opposite order; a starting material without an entry of its own (\verb|\declarecompound|) \\
+& \texttt{family=} in the last section: a set of compounds sharing one number, lettered \cmpd{anilide-h}, \cmpd{anilide-me}, \cmpd{anilide-ome}, and \verb|\cmpds| collapsing a list into ranges \\
 \end{longtable}
 }
 
@@ -535,16 +541,40 @@ Following \procref{A}, \cname{N-(tert-butoxycarbonyl)-L-proline}
 % =====================================================================
 \section{The rest of the numbering}
 % Every compound in this document is numbered by the package: the first
-% argument of the environment is only a key of your own, and the numbers
-% above were handed out in order of appearance. This section shows the
-% three things that go with it: the SI series (the key si), a compound
-% that keeps a number of its own (number=12a), and a family whose members
-% share one number and are lettered a, b, c (family=<name>). \cmpds{...}
-% then refers to several compounds at once, collapsing consecutive ones
-% into ranges.
+% argument of the environment is only a key of your own, and a compound
+% gets its number where the text first mentions it. This section shows
+% what goes with it: numbering by first mention (the paragraph below
+% plays a results chapter), a compound without an entry of its own
+% (\declarecompound), the SI series (the key si), a compound that keeps a
+% number of its own (number=12a), and a family whose members share one
+% number and are lettered a, b, c (family=<name>). \cmpds{...} then
+% refers to several compounds at once, collapsing consecutive ones into
+% ranges.
 % =====================================================================
+\begin{center}
+\cmpdgraphics[width=\linewidth]{peg2-retrosynthesis}%
+  {peg2-benzamide, peg2-amine, peg2-azide, peg2-chloride}
+\end{center}
+
+In a thesis the results come before the experimental part, and the
+compounds are numbered in the order the text first mentions them, not in
+the order of their entries. The scheme above and this paragraph play the
+results chapter: retrosynthetically, the benzamide \cmpd{peg2-benzamide}
+was traced back to the amine \cmpd{peg2-amine} and this to the azide
+\cmpd{peg2-azide}, which is made from commercial 2-(2-chloroethoxy)ethanol
+\cmpd{peg2-chloride}. The entries below follow the synthesis, so they come
+in the opposite order and keep the numbers given here. The chloride has no
+entry of its own: it is declared with
+\verb|\declarecompound[si]{peg2-chloride}| in the preamble.
+
+The drawing itself says TMP1, TMP2, TMP3 and TMP4 under the structures.
+\verb|\cmpdgraphics| covers them and writes the compound numbers there,
+so the drawing never has to be edited when the numbers change. Where the
+placeholders are was found once by running \verb|texlua siproc-tmp.lua|,
+which keeps that list in a file next to the drawings.
+
 \begin{compound}[si, formula=C4H9N3O2, image=none]{peg2-azide}{2-(2-Azidoethoxy)ethanol}
-2-(2-Chloroethoxy)ethanol \reagent[d=1.198]{C4H9ClO2}{1.00 mmol} and sodium
+2-(2-Chloroethoxy)ethanol \cmpd{peg2-chloride} \reagent[d=1.198]{C4H9ClO2}{1.00 mmol} and sodium
 azide \reagent{NaN3}{2.0} were stirred in DMF (5~mL) at 80~°C for 12~h. The
 mixture was diluted with water (20~mL) and extracted with \chem{Et2O}
 (3 × 10~mL); the combined organic layers were dried over \chem{Na2SO4} and

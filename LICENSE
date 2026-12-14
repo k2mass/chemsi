@@ -18,6 +18,7 @@ The Current Maintainer of this work is <YOUR NAME>.
 This work consists of the files
 
     siproc.sty
+    siproc-tmp.lua
     si-sample.tex
 
 and the structure images in images/.

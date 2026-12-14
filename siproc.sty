@@ -1,7 +1,7 @@
 %% =====================================================================
 %%  siproc.sty  --  typesetting experimental procedures (Supporting
 %%                  Information) with minimal manual editing
-%%  Version 6.2 (2026/12/13)
+%%  Version 7.0 (2026/12/14)
 %%  Engine: pdfLaTeX (classic latex + dvips also works, with .eps images)
 %%
 %%  Copyright (C) 2026 <YOUR NAME>
@@ -14,7 +14,8 @@
 %%
 %%  This work has the LPPL maintenance status 'maintained'.
 %%  The Current Maintainer of this work is <YOUR NAME>.
-%%  This work consists of the file siproc.sty.
+%%  This work consists of the files siproc.sty, siproc-tmp.lua and
+%%  si-sample.tex (see the LICENSE file).
 %% ---------------------------------------------------------------------
 %%  ONE COMPOUND
 %%    \begin{compound}[formula=C13H10BrNO]{bromoanilide}{4-Bromo-N-phenyl..}
@@ -32,9 +33,18 @@
 %%  NUMBERING
 %%    The first argument of the environment is a key of your own: a name
 %%    you use to refer to the compound.  The numbers are handed out by the
-%%    package, in the order the compounds appear, so inserting one in the
-%%    middle renumbers the rest by itself.  (numbering=manual turns this
-%%    off, and the first argument is then printed as it stands.)
+%%    package, in the order the text FIRST MENTIONS the compounds (\cmpd,
+%%    \cmpds, a scheme, or the compound environment itself, whichever comes
+%%    first), so in a thesis the results chapter decides and the
+%%    experimental part follows.  Mentioning one more in the middle
+%%    renumbers the rest by itself.  Series and family are kept in the .aux
+%%    file, so the numbers are right from the second run on.
+%%      numbering=mention   the default, as above
+%%      numbering=auto      in the order of the compound environments
+%%      numbering=manual    the first argument is printed as it stands
+%%    \declarecompound[si, family=...]{key} declares a numbered compound
+%%    with no experimental entry (a commercial starting material); a \cmpd
+%%    key that is never declared or described is reported as a likely typo.
 %%    There are TWO independent series:
 %%      main (default)  1, 2, 3 ...    the compounds of the thesis or paper
 %%      si / appendix   S1, S2, S3 ... the ones that only appear in the
@@ -163,6 +173,17 @@
 %%  Compound names: N-, O-, S-, P-, tert-, sec-, n-, o-, m-, p-, 1H-, (E),
 %%    (1R,2S) are italicised automatically (autoname=false switches it off)
 %%
+%%  NUMBERS IN DRAWINGS
+%%    Write TMP1, TMP2 ... as text in a PDF drawing where the numbers go,
+%%    run  texlua siproc-tmp.lua images  once (or compile with
+%%    --shell-escape), and the placeholders are covered by the current
+%%    compound numbers.  In a compound's own image TMP1 is the compound
+%%    itself; otherwise replace={key1, key2, ...} (compound, procedure) or
+%%      \cmpdgraphics[<graphicx options>]{scheme1}{key1, key2, ...}
+%%    say which compound goes to TMP1, TMP2 ...  A drawing changed after
+%%    the scan is left alone with a warning.
+%%    placeholdersize=drawing|text, placeholders=true|false
+%%
 %%  Other commands: \cmpd{3a} (bold, linked compound number),
 %%    \cmpds{3a, 3b, 5} (several of them, collapsed into ranges),
 %%    \chem{CH2Cl2} (formula in running text), \cname{tert-butyl ...}
@@ -176,18 +197,20 @@
 %%    labelprefix, showequiv, parens, massdigits, voldigits, moldigits,
 %%    equivdigits, hcount, ccount,
 %%    yielddigits, ealimit, eedigits, heading, hrmsformat, mplabel,
-%%    procname, knowntext, checks, numbering=manual|auto, series=main|si,
+%%    procname, knowntext, checks, numbering=mention|auto|manual,
+%%    series=main|si, placeholders, placeholdersize,
 %%    numberformat, siformat, numberfrom, sifrom, rangemin
 %%    per compound also: number, si (= appendix), family
-%%    per compound only: image, label, formula, mmol
+%%    per compound only: image, label, formula, mmol, replace
 %% =====================================================================
 \NeedsTeXFormat{LaTeX2e}[2021/06/01]
-\ProvidesExplPackage{siproc}{2026/12/13}{6.2}
+\ProvidesExplPackage{siproc}{2026/12/14}{7.0}
   {Experimental procedures for Supporting Information}
 
 \RequirePackage{graphicx}
 \RequirePackage{wrapstuff}
 \RequirePackage{needspace}
+\RequirePackage{color}
 
 \cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
 \cs_generate_variant:Nn \regex_extract_once:NnNTF { NV }
@@ -274,6 +297,9 @@
 \tl_new:N \l__siproc_fixednum_tl
 \tl_new:N \l__siproc_ref_tl
 \bool_new:N \l__siproc_auto_bool
+\bool_new:N \l__siproc_mention_bool
+\tl_new:N \l__siproc_props_tl
+\tl_new:N \l__siproc_key_tl
 \bool_new:N \l__siproc_si_bool
 \tl_new:N \l__siproc_family_tl
 \tl_new:N \l__siproc_val_tl
@@ -319,6 +345,26 @@
 \seq_new:N \l__siproc_parts_seq
 \seq_new:N \l__siproc_tmp_seq
 \box_new:N \l__siproc_img_box
+\box_new:N \l__siproc_tmpn_box
+\clist_new:N \l__siproc_replace_clist
+\bool_new:N \l__siproc_tmpon_bool
+\bool_new:N \l__siproc_tmpfit_bool
+\tl_new:N \l__siproc_tmpdir_tl
+\tl_new:N \l__siproc_tmpname_tl
+\tl_new:N \l__siproc_tmpext_tl
+\tl_new:N \l__siproc_tmpkey_tl
+\tl_new:N \l__siproc_tmpentry_tl
+\tl_new:N \l__siproc_tmpself_tl
+\tl_new:N \l__siproc_tmpwho_tl
+\dim_new:N \l__siproc_tw_dim
+\dim_new:N \l__siproc_th_dim
+\dim_new:N \l__siproc_tcap_dim
+\dim_new:N \l__siproc_tpad_dim
+\prop_new:N \g__siproc_tmpfile_prop     % dir/file -> {MD5}{count}
+\prop_new:N \g__siproc_tmpplace_prop    % dir/file -> {n}{x0}{x1}{yb}{yt}{size} ...
+\prop_new:N \g__siproc_tmpread_prop     % dir -> index read in this run
+\prop_new:N \g__siproc_tmpscan_prop     % dir -> scanner run in this run
+\seq_new:N \l__siproc_tmpfound_seq
 \box_new:N \l__siproc_tmp_box
 \dim_new:N \l__siproc_w_dim
 \dim_new:N \l__siproc_h_dim
@@ -368,7 +414,6 @@
 \bool_new:N \l__siproc_mwok_bool
 \fp_new:N \l__siproc_mmol_fp
 \fp_new:N \l__siproc_mg_fp
-\fp_new:N \l__siproc_ml_fp
 \fp_new:N \l__siproc_x_fp
 \fp_new:N \l__siproc_sv_fp
 \fp_new:N \l__siproc_r_fp
@@ -445,6 +490,43 @@
     Compound~'#1':~#2~needs~the~molecular~formula~
     (formula=...~in~the~compound~options).
   }
+\msg_new:nnn { siproc } { never-described }
+  {
+    Compound~'#1'~got~the~number~#2~where~it~was~first~mentioned,~but~
+    it~has~no~compound~environment.~If~it~is~a~starting~material~without~
+    an~experimental~part,~declare~it~with~\token_to_str:N \declarecompound
+    \c_left_brace_str #1 \c_right_brace_str;~if~it~is~a~typo,~it~has~
+    taken~a~number~that~belongs~to~the~compound~after~it.
+  }
+\msg_new:nnn { siproc } { tmp-stale }
+  {
+    The~drawing~'#1'~has~changed~since~its~placeholders~were~found,~so~
+    they~were~left~as~they~are.~Run~'texlua~siproc-tmp.lua~#2'~(or~
+    compile~with~--shell-escape)~and~then~LaTeX~again.
+  }
+\msg_new:nnn { siproc } { tmp-unscanned }
+  {
+    The~drawing~'#1'~has~not~been~searched~for~placeholders~yet.~Run~
+    'texlua~siproc-tmp.lua~#2'~(or~compile~with~--shell-escape)~and~then~
+    LaTeX~again.
+  }
+\msg_new:nnn { siproc } { tmp-unreadable }
+  {
+    siproc-tmp.lua~could~not~read~the~drawing~'#1',~so~its~placeholders~
+    were~left~as~they~are.
+  }
+\msg_new:nnn { siproc } { tmp-unmapped }
+  {
+    TMP#2~in~the~drawing~'#1'~has~no~compound,~so~it~was~left~as~it~is.~
+    Give~it~one~#3.
+  }
+\msg_new:nnn { siproc } { tmp-notfound }
+  {
+    '#3'~should~replace~TMP#2~in~the~drawing~'#1',~but~there~is~no~TMP#2~
+    in~it.
+  }
+\msg_new:nnn { siproc } { renumber }
+  { Compound~numbers~have~changed.~Rerun~to~get~them~right. }
 \msg_new:nnn { siproc } { unknown-compound }
   {
     \token_to_str:N \cmpds :~no~compound~called~'#1'~(yet).~Check~the~name,~
@@ -611,14 +693,36 @@
     procname .code:n =
       \cs_set:Npn \__siproc_gp_name:n ##1 {#1} ,
 
+    placeholders     .bool_set:N = \l__siproc_tmpon_bool ,
+    placeholders     .default:n  = true ,
+    placeholdersize  .choice: ,
+    placeholdersize / drawing .code:n = \bool_set_true:N  \l__siproc_tmpfit_bool ,
+    placeholdersize / text    .code:n = \bool_set_false:N \l__siproc_tmpfit_bool ,
     checks      .bool_set:N = \l__siproc_checks_bool ,
     checks      .default:n  = true ,
 
-    % numbering: manual means the first argument is the printed number,
-    % auto means it is only a key and the number is handed out in order
+    % numbering: the first argument of the environment is only a key, and
+    %   mention  the number is handed out where the compound is first
+    %            mentioned (\cmpd, \cmpds, its environment, a scheme)
+    %   auto     the number is handed out by the compound environments, in
+    %            the order they come
+    %   manual   the first argument is the printed number itself
     numbering .choice: ,
-    numbering / manual .code:n = \bool_set_false:N \l__siproc_auto_bool ,
-    numbering / auto   .code:n = \bool_set_true:N  \l__siproc_auto_bool ,
+    numbering / manual .code:n =
+      {
+        \bool_set_false:N \l__siproc_auto_bool
+        \bool_set_false:N \l__siproc_mention_bool
+      } ,
+    numbering / auto .code:n =
+      {
+        \bool_set_true:N  \l__siproc_auto_bool
+        \bool_set_false:N \l__siproc_mention_bool
+      } ,
+    numbering / mention .code:n =
+      {
+        \bool_set_true:N \l__siproc_auto_bool
+        \bool_set_true:N \l__siproc_mention_bool
+      } ,
     auto .meta:n = { numbering = auto } ,
     auto .value_forbidden:n = true ,
     numberformat .code:n =
@@ -649,6 +753,7 @@
     number  .tl_set:N = \l__siproc_fixednum_tl ,
     family  .tl_set:N = \l__siproc_family_tl ,
     formula .tl_set:N = \l__siproc_cformula_tl ,
+    replace .clist_set:N = \l__siproc_replace_clist ,
     hcount  .code:n   =
       { \__siproc_set_count:Nnn \l__siproc_hcount_tl {#1} { hcount } } ,
     ccount  .code:n   =
@@ -734,7 +839,9 @@
     ealimit     = 0.4 ,
     eedigits    = 0 ,
     checks      = true ,
-    numbering   = auto ,
+    numbering   = mention ,
+    placeholders = true ,
+    placeholdersize = drawing ,
     series      = main ,
     rangemin    = 2 ,
   }
@@ -761,8 +868,6 @@
 \regex_const:Nn \c__siproc_J_regex      { (\A|[^A-Za-z\d]) ([1-9]?) J }
 \regex_const:Nn \c__siproc_Jback_regex
   { \c{__siproc_J:n} \cB. (\d?) \cE. ([a-z]) }
-\regex_const:Nn \c__siproc_sep_regex    { (\d) , \s* (\d) }
-\regex_const:Nn \c__siproc_dec_regex    { (\d) \. (\d) }
 \regex_const:Nn \c__siproc_deut_regex   { \- d (\d+) }
 \regex_const:Nn \c__siproc_sub_regex    { ([A-Za-z\)\]]) (\d+) }
 \regex_const:Nn \c__siproc_charge_regex { ([+\-]) \Z }
@@ -878,7 +983,37 @@
     \tl_use:N \l__siproc_it_tl
   }
 
-% In hyperref bookmarks the italic letters become plain text
+% In hyperref bookmarks the italic letters become plain text, and a
+% compound in a section title shows its number (expandable versions of
+% \cmpd and \cmpds; \cmpds lists the numbers without making ranges).
+\cs_new:Npn \__siproc_bm_num:n #1
+  {
+    \bool_if:NTF \l__siproc_mention_bool
+      {
+        \prop_if_in:NnTF \g__siproc_num_prop {#1}
+          { \prop_item:Nn \g__siproc_num_prop {#1} }
+          { \prop_item:Nn \g__siproc_oldnum_prop {#1} }
+      }
+      {
+        \cs_if_exist:cTF { r@ \l__siproc_labelprefix_tl #1 }
+          {
+            \exp_last_unbraced:Nv \__siproc_first:w
+              { r@ \l__siproc_labelprefix_tl #1 } \q_stop
+          }
+          {#1}
+      }
+  }
+\cs_new:Npn \__siproc_bm_cmpd:n #1
+  { \exp_args:Ne \__siproc_bm_num:n { \tl_trim_spaces:n {#1} } }
+\cs_new:Npn \__siproc_bm_cmpds:n #1
+  { \__siproc_bm_loop:nw { } #1 , \q_recursion_tail , \q_recursion_stop }
+\cs_new:Npn \__siproc_bm_loop:nw #1#2 ,
+  {
+    \quark_if_recursion_tail_stop:n {#2}
+    \tl_if_blank:nTF {#2}
+      { \__siproc_bm_loop:nw {#1} }
+      { #1 \__siproc_bm_cmpd:n {#2} \__siproc_bm_loop:nw { , ~ } }
+  }
 \AtBeginDocument
   {
     \cs_if_exist:NT \pdfstringdefDisableCommands
@@ -888,6 +1023,8 @@
             \cs_set_eq:NN \siprocstereo \use:n
             \cs_set_eq:NN \chem \use:n
             \cs_set_eq:NN \cname \use:n
+            \cs_set_eq:NN \cmpd \__siproc_bm_cmpd:n
+            \cs_set_eq:NN \cmpds \__siproc_bm_cmpds:n
           }
       }
   }
@@ -1159,10 +1296,265 @@
           {
             \__siproc_include:
             \__siproc_place_box:
+            % placeholders: TMP1 is the compound itself unless replace= says
+            % otherwise
+            \tl_set:Nx \l__siproc_tmpself_tl { \tl_to_str:n {#1} }
+            \clist_if_empty:NTF \l__siproc_replace_clist
+              {
+                \__siproc_tmp_apply:Nxnn \l__siproc_img_box { \tl_to_str:n {#1} }
+                  { \c_false_bool } { with~replace={...}~in~the~compound~options }
+              }
+              {
+                \__siproc_tmp_apply:NVnn \l__siproc_img_box \l__siproc_replace_clist
+                  { \c_true_bool } { with~replace={...}~in~the~compound~options }
+              }
             \bool_set_true:N \l__siproc_hasimg_bool
           }
       }
   }
+
+% ---------------------------------------------------------------------
+%  Placeholders: TMP1, TMP2 ... written in a PDF drawing are covered and
+%  replaced by compound numbers.  TeX cannot look into a PDF, so the
+%  places are found by siproc-tmp.lua (texlua, part of every TeX
+%  distribution), which writes <folder>/siproc-placeholders.tex.
+% ---------------------------------------------------------------------
+\tl_const:Nn \c__siproc_tmpindex_tl { siproc-placeholders.tex }
+
+% run the scanner on a folder (only with unrestricted shell escape)
+\cs_new_protected:Npn \__siproc_tmp_scan:n #1
+  {
+    \prop_if_in:NnF \g__siproc_tmpscan_prop {#1}
+      {
+        \prop_gput:Nnn \g__siproc_tmpscan_prop {#1} { }
+        \sys_if_shell_unrestricted:T
+          {
+            \file_get_full_name:nNT { siproc-tmp.lua } \l__siproc_tmpentry_tl
+              {
+                \sys_shell_now:x
+                  { texlua ~ " \l__siproc_tmpentry_tl " ~ -q ~ " #1 " }
+                \prop_gremove:Nn \g__siproc_tmpread_prop {#1}
+              }
+          }
+      }
+  }
+
+% read the index of a folder (once per run, again after a scan)
+\cs_new_protected:Npn \__siproc_tmp_read:n #1
+  {
+    \prop_if_in:NnF \g__siproc_tmpread_prop {#1}
+      {
+        \prop_gput:Nnn \g__siproc_tmpread_prop {#1} { }
+        \file_if_exist:nT { #1 / \c__siproc_tmpindex_tl }
+          {
+            % in a throw-away box, so that the line ends make no spaces
+            \hbox_set:Nn \l__siproc_tmp_box
+              {
+                \cs_set:Npn \siproctmpfile ##1##2##3
+                  {
+                    \prop_gput:Nnn \g__siproc_tmpfile_prop { #1 / ##1 }
+                      { {##2} {##3} }
+                    \prop_gremove:Nn \g__siproc_tmpplace_prop { #1 / ##1 }
+                  }
+                \cs_set:Npn \siproctmp ##1##2##3##4##5##6##7
+                  {
+                    \prop_get:NnNF \g__siproc_tmpplace_prop { #1 / ##1 }
+                      \l__siproc_tmpentry_tl
+                      { \tl_clear:N \l__siproc_tmpentry_tl }
+                    \tl_put_right:Nn \l__siproc_tmpentry_tl
+                      { { {##2} {##3} {##4} {##5} {##6} {##7} } }
+                    \prop_gput:NnV \g__siproc_tmpplace_prop { #1 / ##1 }
+                      \l__siproc_tmpentry_tl
+                  }
+                \file_input:n { #1 / \c__siproc_tmpindex_tl }
+              }
+          }
+      }
+  }
+
+% Cover the placeholders of the drawing in box #1 (already at its final
+% size) and print the numbers of the compounds in #2 there: TMP1 gets the
+% first, TMP2 the second ...  #3 is true when the compounds were given
+% explicitly (then a missing scan is worth a warning), #4 says where they
+% can be given (for the warning about an unmapped placeholder).
+\cs_new_protected:Npn \__siproc_tmp_apply:Nnnn #1#2#3#4
+  {
+    \bool_if:NT \l__siproc_tmpon_bool
+      {
+        \file_parse_full_name:VNNN \l__siproc_file_tl
+          \l__siproc_tmpdir_tl \l__siproc_tmpname_tl \l__siproc_tmpext_tl
+        \str_if_eq:eeT { \str_lowercase:f { \l__siproc_tmpext_tl } } { .pdf }
+          {
+            \tl_if_empty:NT \l__siproc_tmpdir_tl
+              { \tl_set:Nn \l__siproc_tmpdir_tl { . } }
+            \tl_set:Nx \l__siproc_tmpkey_tl
+              { \l__siproc_tmpdir_tl / \l__siproc_tmpname_tl \l__siproc_tmpext_tl }
+            \bool_lazy_or:nnT {#3}
+              { \file_if_exist_p:n { \l__siproc_tmpdir_tl / \c__siproc_tmpindex_tl } }
+              {
+                \exp_args:NV \__siproc_tmp_scan:n \l__siproc_tmpdir_tl
+                \exp_args:NV \__siproc_tmp_read:n \l__siproc_tmpdir_tl
+                \__siproc_tmp_use:Nnnn #1 {#2} {#3} {#4}
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__siproc_tmp_apply:Nnnn { NV , Nx }
+\cs_generate_variant:Nn \file_parse_full_name:nNNN { V }
+
+\cs_new_protected:Npn \__siproc_tmp_use:Nnnn #1#2#3#4
+  {
+    \prop_get:NVNTF \g__siproc_tmpfile_prop \l__siproc_tmpkey_tl
+      \l__siproc_tmpentry_tl
+      {
+        \exp_last_unbraced:NV \__siproc_tmp_check:nnNnnn \l__siproc_tmpentry_tl
+          #1 {#2} {#3} {#4}
+      }
+      {
+        \__siproc_warn:nxxx { tmp-unscanned }
+          { \tl_to_str:N \l__siproc_file_tl }
+          { \tl_to_str:N \l__siproc_tmpdir_tl } { }
+      }
+  }
+
+% #1 MD5 from the index, #2 number of placeholders, #3 box, #4 compounds
+\cs_new_protected:Npn \__siproc_tmp_check:nnNnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnTF {#2} < { 0 }
+      {
+        \bool_if:nT {#5}
+          {
+            \__siproc_warn:nxxx { tmp-unreadable }
+              { \tl_to_str:N \l__siproc_file_tl } { } { }
+          }
+      }
+      {
+        \str_if_eq:eeTF
+          { \str_uppercase:f { \file_mdfive_hash:n { \l__siproc_file_tl } } }
+          {#1}
+          {
+            \int_compare:nNnT {#2} > { 0 }
+              { \__siproc_tmp_cover:Nnn #3 {#4} {#6} }
+          }
+          {
+            \__siproc_warn:nxxx { tmp-stale }
+              { \tl_to_str:N \l__siproc_file_tl }
+              { \tl_to_str:N \l__siproc_tmpdir_tl } { }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__siproc_tmp_cover:Nnn #1#2#3
+  {
+    \prop_get:NVN \g__siproc_tmpplace_prop \l__siproc_tmpkey_tl
+      \l__siproc_tmpentry_tl
+    \dim_set:Nn \l__siproc_tw_dim { \box_wd:N #1 }
+    \dim_set:Nn \l__siproc_th_dim { \box_ht:N #1 + \box_dp:N #1 }
+    \seq_clear:N \l__siproc_tmpfound_seq
+    \tl_map_inline:Nn \l__siproc_tmpentry_tl
+      { \__siproc_tmp_one:Nnnnnnnnn #1 {#2} {#3} ##1 }
+    % compounds that were given for placeholders the drawing does not have
+    \int_zero:N \l__siproc_d_int
+    \clist_map_inline:nn {#2}
+      {
+        \int_incr:N \l__siproc_d_int
+        \seq_if_in:NxF \l__siproc_tmpfound_seq { \int_use:N \l__siproc_d_int }
+          {
+            \__siproc_warn:nxxx { tmp-notfound }
+              { \tl_to_str:N \l__siproc_file_tl }
+              { \int_use:N \l__siproc_d_int } { \tl_to_str:n {##1} }
+          }
+      }
+    \box_set_wd:Nn #1 { \l__siproc_tw_dim }
+    \box_set_ht:Nn #1 { \l__siproc_th_dim }
+    \box_set_dp:Nn #1 { 0pt }
+  }
+
+% one placeholder: #4 = n, #5 x0, #6 x1, #7 baseline, #8 top, #9 size
+\cs_new_protected:Npn \__siproc_tmp_one:Nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \seq_put_right:Nn \l__siproc_tmpfound_seq {#4}
+    \tl_set:Nx \l__siproc_tmpwho_tl { \clist_item:nn {#2} {#4} }
+    \tl_if_blank:VTF \l__siproc_tmpwho_tl
+      {
+        \__siproc_warn:nxxx { tmp-unmapped }
+          { \tl_to_str:N \l__siproc_file_tl } {#4} { \tl_to_str:n {#3} }
+      }
+      {
+        \tl_set:Nx \l__siproc_tmpwho_tl
+          { \tl_trim_spaces:V \l__siproc_tmpwho_tl }
+        % the number: the compound itself, or any other compound
+        \bool_lazy_and:nnTF
+          { \l__siproc_inside_bool }
+          { \str_if_eq_p:VV \l__siproc_tmpwho_tl \l__siproc_tmpself_tl }
+          { \tl_set_eq:NN \l__siproc_val_tl \l__siproc_printnum_tl }
+          { \__siproc_value_of:VN \l__siproc_tmpwho_tl \l__siproc_val_tl }
+        \dim_set:Nn \l__siproc_tcap_dim
+          { \fp_to_dim:n { ( #8 - #7 ) * \l__siproc_th_dim } }
+        \dim_set:Nn \l__siproc_tpad_dim { 0.15 \l__siproc_tcap_dim + 0.2pt }
+        % the number, its digits as tall as the placeholder's capitals
+        \hbox_set:Nn \l__siproc_tmpn_box { \textbf { \l__siproc_val_tl } }
+        \bool_if:NT \l__siproc_tmpfit_bool
+          {
+            \hbox_set:Nn \l__siproc_tmp_box { \textbf { 0 } }
+            \dim_compare:nNnT { \box_ht:N \l__siproc_tmp_box } > { 0pt }
+              {
+                \fp_set:Nn \l__siproc_f_fp
+                  { \l__siproc_tcap_dim / \box_ht:N \l__siproc_tmp_box }
+                \box_scale:Nnn \l__siproc_tmpn_box
+                  { \l__siproc_f_fp } { \l__siproc_f_fp }
+              }
+          }
+        \hbox_set:Nn #1
+          {
+            \box_use:N #1
+            \hbox_overlap_left:n
+              {
+                \hbox_to_wd:nn { \l__siproc_tw_dim }
+                  {
+                    \skip_horizontal:n
+                      { \fp_to_dim:n { #5 * \l__siproc_tw_dim } - \l__siproc_tpad_dim }
+                    \box_move_up:nn
+                      { \fp_to_dim:n { #7 * \l__siproc_th_dim } - \l__siproc_tpad_dim }
+                      {
+                        \hbox:n
+                          {
+                            \color { white }
+                            \rule
+                              {
+                                \dim_eval:n
+                                  {
+                                    \fp_to_dim:n { ( #6 - #5 ) * \l__siproc_tw_dim }
+                                    + 2 \l__siproc_tpad_dim
+                                  }
+                              }
+                              { \dim_eval:n { \l__siproc_tcap_dim + 2 \l__siproc_tpad_dim } }
+                          }
+                      }
+                    \hss
+                  }
+              }
+            \hbox_overlap_left:n
+              {
+                \hbox_to_wd:nn { \l__siproc_tw_dim }
+                  {
+                    \skip_horizontal:n
+                      { \fp_to_dim:n { ( #5 + #6 ) / 2 * \l__siproc_tw_dim } }
+                    \hbox_to_zero:n
+                      {
+                        \hss
+                        \box_move_up:nn
+                          { \fp_to_dim:n { #7 * \l__siproc_th_dim } }
+                          { \box_use:N \l__siproc_tmpn_box }
+                        \hss
+                      }
+                    \hss
+                  }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \seq_if_in:NnF { Nx }
 
 % Image placement after the heading: wrapped (left/right) or centred above
 \cs_new_protected:Npn \__siproc_put_image:
@@ -1254,6 +1646,209 @@
       { \int_to_alph:n { \l__siproc_tmp_tl } }
   }
 
+% ---------------------------------------------------------------------
+%  Numbering in order of first mention (numbering=mention, the default)
+% ---------------------------------------------------------------------
+% A compound gets its number the first time it turns up anywhere in the
+% text: in \cmpd or \cmpds, in its own compound environment, or as a
+% placeholder in a scheme.  Which series and family it belongs to, and
+% whether it has a number of its own, is said in its environment -- which
+% in a thesis usually comes much later, after the results.  So these
+% properties go to the .aux file and are known from the second run on.
+%
+% Properties are packed as {series}{family}{forced number}, as strings.
+\prop_new:N \g__siproc_num_prop        % key -> number handed out this run
+\prop_new:N \g__siproc_used_prop       % key -> properties it was numbered with
+\prop_new:N \g__siproc_known_prop      % key -> properties declared this run
+\prop_new:N \g__siproc_oldprops_prop   % key -> properties from the last run
+\prop_new:N \g__siproc_oldnum_prop     % key -> number from the last run
+\bool_new:N \g__siproc_nomention_bool  % true while a .toc or .lof is read
+\bool_new:N \g__siproc_renumber_bool   % properties changed during this run
+\bool_new:N \g__siproc_indoc_bool
+\seq_new:N  \g__siproc_pending_seq     % \declarecompound lines from the preamble
+
+% what the .aux file of the last run says
+\cs_new_protected:cpn { siproc@props } #1#2#3#4
+  { \prop_gput:Nnn \g__siproc_oldprops_prop {#1} { {#2} {#3} {#4} } }
+\cs_new_protected:cpn { siproc@num } #1#2
+  { \prop_gput:Nnn \g__siproc_oldnum_prop {#1} {#2} }
+
+\cs_new_protected:Npn \__siproc_aux_write:n #1
+  {
+    \legacy_if:nT { @filesw }
+      {
+        \bool_if:NTF \g__siproc_indoc_bool
+          { \iow_now:Nn \@auxout {#1} }
+          { \seq_gput_right:Nn \g__siproc_pending_seq {#1} }
+      }
+  }
+\cs_generate_variant:Nn \__siproc_aux_write:n { x }
+
+% the properties a compound is numbered with: from its environment or
+% \declarecompound earlier in this run, else from the last run, else the
+% main series without a family
+\cs_new_protected:Npn \__siproc_props_of:nN #1#2
+  {
+    \prop_get:NnNF \g__siproc_known_prop {#1} #2
+      {
+        \prop_get:NnNF \g__siproc_oldprops_prop {#1} #2
+          { \tl_set:Nn #2 { {main} {} {} } }
+      }
+  }
+
+% hand out a number to a compound that has none yet
+\cs_new_protected:Npn \__siproc_assign:nn #1#2
+  {
+    \prop_if_in:NnF \g__siproc_num_prop {#1}
+      {
+        \group_begin:
+          \__siproc_assign_aux:nnnn {#1} #2
+        \group_end:
+      }
+  }
+\cs_generate_variant:Nn \__siproc_assign:nn { nV , VV }
+\cs_new_protected:Npn \__siproc_assign_aux:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF {#2} { si }
+      { \bool_set_true:N \l__siproc_si_bool }
+      { \bool_set_false:N \l__siproc_si_bool }
+    \tl_set:Nn \l__siproc_family_tl {#3}
+    \tl_if_blank:nTF {#4}
+      {
+        \tl_if_blank:nTF {#3}
+          { \__siproc_plain_number: }
+          { \__siproc_family_number: }
+      }
+      { \tl_set:Nn \l__siproc_printnum_tl {#4} }
+    \prop_gput:NnV \g__siproc_num_prop {#1} \l__siproc_printnum_tl
+    \prop_gput:Nnn \g__siproc_used_prop {#1} { {#2} {#3} {#4} }
+  }
+
+% a mention in the text (not while a .toc or .lof file is being read:
+% those come first in the document but are not the first mention)
+\cs_new_protected:Npn \__siproc_mention:n #1
+  {
+    \bool_if:NF \g__siproc_nomention_bool
+      {
+        \prop_if_in:NnF \g__siproc_num_prop {#1}
+          {
+            \__siproc_props_of:nN {#1} \l__siproc_props_tl
+            \__siproc_assign:nV {#1} \l__siproc_props_tl
+          }
+      }
+  }
+
+% the number to print for a compound -> #2
+\cs_new_protected:Npn \__siproc_number_of:nN #1#2
+  {
+    \bool_if:NTF \g__siproc_nomention_bool
+      {
+        \prop_get:NnNF \g__siproc_oldnum_prop {#1} #2
+          { \tl_set:Nn #2 { ?? } }
+      }
+      {
+        \__siproc_mention:n {#1}
+        \prop_get:NnN \g__siproc_num_prop {#1} #2
+      }
+  }
+
+% the compound environment, or \declarecompound, says what the compound
+% is; #1 = key (string), properties from the current key values
+\cs_new_protected:Npn \__siproc_declare:n #1
+  {
+    \tl_set:Nx \l__siproc_props_tl
+      {
+        { \bool_if:NTF \l__siproc_si_bool { si } { main } }
+        { \tl_to_str:N \l__siproc_family_tl }
+        { \tl_to_str:N \l__siproc_fixednum_tl }
+      }
+    % numbered earlier in this run with other properties (because the
+    % .aux file did not know them yet, or they were changed): the numbers
+    % of this run are not final
+    \prop_get:NnNT \g__siproc_used_prop {#1} \l__siproc_tmp_tl
+      {
+        \str_if_eq:VVF \l__siproc_tmp_tl \l__siproc_props_tl
+          { \bool_gset_true:N \g__siproc_renumber_bool }
+      }
+    \prop_gput:NnV \g__siproc_known_prop {#1} \l__siproc_props_tl
+    \__siproc_aux_write:x
+      { \token_to_str:N \siproc@props {#1} \l__siproc_props_tl }
+  }
+
+% the number of the compound environment that is just starting
+\cs_new_protected:Npn \__siproc_env_number:n #1
+  {
+    \tl_set:Nx \l__siproc_key_tl { \tl_to_str:n {#1} }
+    \exp_args:NV \__siproc_declare:n \l__siproc_key_tl
+    \__siproc_assign:VV \l__siproc_key_tl \l__siproc_props_tl
+    \prop_get:NVN \g__siproc_num_prop \l__siproc_key_tl \l__siproc_printnum_tl
+  }
+
+% a compound that is numbered but has no experimental part of its own
+% (a commercial starting material, a literature compound ...)
+\NewDocumentCommand \declarecompound { O { } m }
+  {
+    \group_begin:
+      \bool_set_false:N \l__siproc_si_bool
+      \tl_clear:N \l__siproc_family_tl
+      \tl_clear:N \l__siproc_fixednum_tl
+      \tl_set:Nn \l__siproc_number_tl {#2}
+      \keys_set:nn { siproc } {#1}
+      \exp_args:Nx \__siproc_declare:n { \tl_to_str:n {#2} }
+    \group_end:
+  }
+
+% reading a .toc or .lof file is not a mention
+\AddToHook { cmd / @starttoc / before }
+  { \bool_gset_true:N \g__siproc_nomention_bool }
+\AddToHook { cmd / @starttoc / after }
+  { \bool_gset_false:N \g__siproc_nomention_bool }
+
+\AtBeginDocument
+  {
+    \bool_gset_true:N \g__siproc_indoc_bool
+    \legacy_if:nT { @filesw }
+      {
+        \seq_map_inline:Nn \g__siproc_pending_seq
+          { \iow_now:Nn \@auxout {#1} }
+      }
+    \seq_gclear:N \g__siproc_pending_seq
+  }
+
+\AtEndDocument
+  {
+    \bool_if:NT \l__siproc_mention_bool
+      {
+        \bool_set_false:N \l__siproc_quiet_bool
+        \prop_map_inline:Nn \g__siproc_num_prop
+          {
+            \__siproc_aux_write:n { \siproc@num {#1} {#2} }
+            % numbered, but never described in this run or the last one
+            \prop_if_in:NnF \g__siproc_known_prop {#1}
+              {
+                \prop_if_in:NnF \g__siproc_oldprops_prop {#1}
+                  { \__siproc_warn:nnnn { never-described } {#1} {#2} { } }
+              }
+            % a number that differs from the last run
+            \prop_get:NnNTF \g__siproc_oldnum_prop {#1} \l__siproc_tmp_tl
+              {
+                \str_if_eq:nVF {#2} \l__siproc_tmp_tl
+                  { \bool_gset_true:N \g__siproc_renumber_bool }
+              }
+              { \bool_gset_true:N \g__siproc_renumber_bool }
+          }
+        \legacy_if:nT { @filesw }
+          {
+            \bool_if:NT \g__siproc_renumber_bool
+              { \msg_warning:nn { siproc } { renumber } }
+          }
+        % the .aux file is read once more at the very end; by then these
+        % have nothing more to do
+        \cs_gset_eq:cN { siproc@props } \use_none:nnnn
+        \cs_gset_eq:cN { siproc@num } \use_none:nn
+      }
+  }
+
 \cs_new_protected:Npn \__siproc_begin:nnn #1#2#3
   {
     \par
@@ -1264,6 +1859,7 @@
     \tl_clear:N \l__siproc_cformula_tl
     \tl_clear:N \l__siproc_hcount_tl
     \tl_clear:N \l__siproc_ccount_tl
+    \clist_clear:N \l__siproc_replace_clist
     \bool_gset_false:N \g__siproc_base_bool
     \fp_gzero:N \g__siproc_base_fp
     % #2 is the key: it names the label, the image file and the warnings.
@@ -1271,17 +1867,23 @@
     % numbering=auto comes from the counter instead.
     \tl_set:Nn \l__siproc_number_tl {#2}
     \keys_set:nn { siproc } {#1}
-    \tl_if_blank:VTF \l__siproc_fixednum_tl
+    \bool_lazy_and:nnTF
+      { \l__siproc_mention_bool }
+      { ! \tl_if_blank_p:n {#2} }
+      { \__siproc_env_number:n {#2} }
       {
-        \bool_if:NTF \l__siproc_auto_bool
+        \tl_if_blank:VTF \l__siproc_fixednum_tl
           {
-            \tl_if_blank:VTF \l__siproc_family_tl
-              { \__siproc_plain_number: }
-              { \__siproc_family_number: }
+            \bool_if:NTF \l__siproc_auto_bool
+              {
+                \tl_if_blank:VTF \l__siproc_family_tl
+                  { \__siproc_plain_number: }
+                  { \__siproc_family_number: }
+              }
+              { \tl_set:Nn \l__siproc_printnum_tl {#2} }
           }
-          { \tl_set:Nn \l__siproc_printnum_tl {#2} }
+          { \tl_set_eq:NN \l__siproc_printnum_tl \l__siproc_fixednum_tl }
       }
-      { \tl_set_eq:NN \l__siproc_printnum_tl \l__siproc_fixednum_tl }
     \bool_set_true:N \l__siproc_inside_bool
     \bool_gset_false:N \g__siproc_items_bool
     \__siproc_prepare_image:n {#2}
@@ -1357,12 +1959,32 @@
   {
     \tl_set:Nx \l__siproc_ref_tl
       { \l__siproc_labelprefix_tl \tl_to_str:n {#1} }
-    \bool_lazy_or:nnTF
-      { \cs_if_exist_p:c { r@ \l__siproc_ref_tl } }
-      { \l__siproc_auto_bool }
-      { \textbf { \exp_args:NV \ref \l__siproc_ref_tl } }
-      { \textbf {#1} }
+    \bool_if:NTF \l__siproc_mention_bool
+      {
+        \exp_args:Nx \__siproc_number_of:nN
+          { \tl_trim_spaces:n {#1} } \l__siproc_val_tl
+        \__siproc_linked:VV \l__siproc_ref_tl \l__siproc_val_tl
+      }
+      {
+        \bool_lazy_or:nnTF
+          { \cs_if_exist_p:c { r@ \l__siproc_ref_tl } }
+          { \l__siproc_auto_bool }
+          { \textbf { \exp_args:NV \ref \l__siproc_ref_tl } }
+          { \textbf {#1} }
+      }
   }
+
+% the number in bold, linked to the compound when hyperref is there and
+% the compound has an entry (#1 = label, #2 = number)
+\cs_new_protected:Npn \__siproc_linked:nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \hyperref }
+      { \cs_if_exist_p:c { r@ #1 } }
+      { \hyperref [ #1 ] { \textbf {#2} } }
+      { \textbf {#2} }
+  }
+\cs_generate_variant:Nn \__siproc_linked:nn { VV }
 
 % =====================================================================
 %  General procedures: \begin{procedure}[kep=..]{A}{title}, \procref{A}
@@ -1371,6 +1993,7 @@
   {
     \par
     \tl_clear:N \l__siproc_img_tl
+    \clist_clear:N \l__siproc_replace_clist
     \tl_set:Nn \l__siproc_number_tl {#2}
     \keys_set:nn { siproc } {#1}
     \bool_set_false:N \l__siproc_inside_bool
@@ -1408,6 +2031,10 @@
               { \linewidth } { \l__siproc_bigheight_tl } \l__siproc_f_fp
             \fp_compare:nNnT { \l__siproc_f_fp } < { 1 }
               { \box_scale:Nnn \l__siproc_img_box { \l__siproc_f_fp } { \l__siproc_f_fp } }
+            \tl_clear:N \l__siproc_tmpself_tl
+            \__siproc_tmp_apply:NVnn \l__siproc_img_box \l__siproc_replace_clist
+              { ! \clist_if_empty_p:N \l__siproc_replace_clist }
+              { with~replace={...}~in~the~procedure~options }
             \par
             \hbox_to_wd:nn { \linewidth } { \hfil \box_use:N \l__siproc_img_box \hfil }
             \nobreak \vspace { 0.5\baselineskip } \nobreak
@@ -1417,6 +2044,41 @@
     \ignorespaces
   }
   { \par }
+
+% A drawing anywhere in the text (a scheme in the results, a figure):
+% \cmpdgraphics[<graphicx keys>]{<file>}{<compound for TMP1>, <for TMP2>, ...}
+\NewDocumentCommand \cmpdgraphics { O { } m m }
+  {
+    \group_begin:
+      \bool_set_false:N \l__siproc_inside_bool
+      \tl_clear:N \l__siproc_tmpself_tl
+      \__siproc_find:n {#2}
+      \tl_if_empty:NT \l__siproc_file_tl
+        { \__siproc_find:x { \l__siproc_imgdir_tl \tl_to_str:n {#2} } }
+      \tl_if_empty:NTF \l__siproc_file_tl
+        { \includegraphics [#1] {#2} }
+        {
+          \hbox_set:Nn \l__siproc_img_box
+            {
+              \use:x
+                {
+                  \exp_not:N \includegraphics [ \exp_not:n {#1} ]
+                    { \l__siproc_file_tl }
+                }
+            }
+          \hbox_set:Nn \l__siproc_tmp_box
+            {
+              \box_move_up:nn { \box_dp:N \l__siproc_img_box }
+                { \box_use:N \l__siproc_img_box }
+            }
+          \box_set_eq:NN \l__siproc_img_box \l__siproc_tmp_box
+          \__siproc_tmp_apply:Nnnn \l__siproc_img_box {#3}
+            { ! \tl_if_blank_p:n {#3} }
+            { in~the~last~argument~of~\token_to_str:N \cmpdgraphics }
+          \box_use:N \l__siproc_img_box
+        }
+    \group_end:
+  }
 
 \NewDocumentCommand \procref { m }
   {
@@ -2732,6 +3394,13 @@
   { \tl_set:Nx #2 { \exp_after:wN \__siproc_first:w #1 \q_stop } }
 
 \cs_new_protected:Npn \__siproc_value_of:nN #1#2
+  {
+    \bool_if:NTF \l__siproc_mention_bool
+      { \exp_args:Nx \__siproc_number_of:nN { \tl_to_str:n {#1} } #2 }
+      { \__siproc_value_of_ref:nN {#1} #2 }
+  }
+\cs_generate_variant:Nn \__siproc_value_of:nN { V }
+\cs_new_protected:Npn \__siproc_value_of_ref:nN #1#2
   {
     \tl_set:Nx \l__siproc_ref_tl
       { \l__siproc_labelprefix_tl \tl_to_str:n {#1} }

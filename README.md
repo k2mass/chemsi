@@ -40,9 +40,16 @@ formatting, the arithmetic and a set of consistency checks.
   share a number and are lettered 3a, 3b, 3c. You refer to a compound by a
   name of your own — `peg2-azide` — so inserting one later renumbers
   everything and renames nothing, families included.
+* **Numbers follow your text.** A compound gets its number where the text
+  first mentions it — in a thesis that is the results chapter — and the
+  experimental part uses the same numbers, whatever order its entries are in.
 * **References collapse into ranges by themselves**: `\cmpds` turns a list of
   compounds into `1–3, 5–7` or `3a–c, 3g`, in the right order whatever order
   you typed them in.
+* **Numbers in your drawings, too.** Write `TMP1`, `TMP2` … under the
+  structures in ChemDraw, export as PDF, and the package covers them with the
+  current compound numbers — the drawings never have to be touched again when
+  the numbering changes.
 * **Consistency checks** run on every compound and write to the `.log` only:
   the `1H` integrals are added up and compared with the formula, the number of
   `13C` signals is compared with the carbon count, every peak list is checked
@@ -58,11 +65,13 @@ line format can be redefined with a key.
 ## Installation
 
 Copy `siproc.sty` next to your `.tex` file. That is all it needs.
+If you want compound numbers in your drawings, copy `siproc-tmp.lua` next to
+it as well (see [Compound numbers in drawings](#compound-numbers-in-drawings)).
 
-For a permanent installation put it in your local texmf tree, e.g.
-`~/texmf/tex/latex/siproc/siproc.sty`, and run `texhash`.
+For a permanent installation put them in your local texmf tree, e.g.
+`~/texmf/tex/latex/siproc/`, and run `texhash`.
 
-On Overleaf, upload `siproc.sty` into the project.
+On Overleaf, upload `siproc.sty` (and `siproc-tmp.lua`) into the project.
 
 ### Requirements
 
@@ -71,7 +80,7 @@ On Overleaf, upload `siproc.sty` into the project.
 * Packages: `graphicx`, `wrapstuff`, `needspace` — all part of a current TeX
   distribution. `wrapstuff` needs TeX Live 2022 or newer (Overleaf, MiKTeX and
   TeX Live all carry it).
-* Structure images as PDF (best), PNG or JPEG.
+* Structure images as PDF (best), PNG or JPEG. Numbers in drawings need PDF.
 
 ## Quick start
 
@@ -120,9 +129,9 @@ typeset result.
 ## Numbering
 
 The first argument of `compound` is **a key of your own**, not a number: the
-package hands out the numbers itself, in the order the compounds appear. Insert
-a compound in the middle and everything after it renumbers, while your text
-keeps referring to the same names.
+package hands out the numbers itself, **in the order the text first mentions
+the compounds**. Mention one more in the middle and everything after it
+renumbers, while your text keeps referring to the same names.
 
 There are **two independent series**: the main one for the compounds of the
 paper or the thesis chapters, and a second one for those that only appear in
@@ -151,10 +160,54 @@ no cross-reference.
 | `numberformat={#1}`, `siformat={S#1}` | how each series is printed; `#1` is the bare count |
 | `numberfrom=5`, `sifrom=10` | where each series starts |
 | `number=12a` | give one compound a number of its own; neither count is disturbed |
-| `numbering=manual` | switch the mechanism off: the first argument is then printed as it stands |
 
 The counters behind the two series are `siproccompound` and
 `siproccompoundsi`, so `\setcounter` works on them too.
+
+### Numbered where first mentioned
+
+In a thesis the results chapter talks about the compounds long before the
+experimental part describes them, and they are numbered in the order the
+discussion brings them up. That is what the package does: a compound gets its
+number at its first mention anywhere — `\cmpd`, `\cmpds`, a scheme (see
+[below](#compound-numbers-in-drawings)) or its own `compound` environment,
+whichever comes first.
+
+```latex
+\chapter{Results}
+The ketone \cmpd{ketone} was reduced to \cmpd{alcohol}, then ...    % 1, 2
+
+\chapter{Experimental}
+\begin{compound}[formula=C8H10O]{alcohol}{1-Phenylethanol}    % heading: (2)
+...
+\begin{compound}[formula=C8H8O]{ketone}{Acetophenone}         % heading: (1)
+```
+
+Whether a compound is in the SI series or in a family is said in its
+environment, which comes later; the package keeps that in the `.aux` file, so
+from the second LaTeX run on, the numbers are right. When they change, the log
+says *Compound numbers have changed. Rerun to get them right.*
+
+A compound that is numbered but has no experimental part of its own — a
+commercial starting material in a scheme, say — is declared once, so the
+package knows it is not a typo:
+
+```latex
+\declarecompound{benzaldehyde}          % in the preamble or anywhere
+\declarecompound[si]{peg2-chloride}     % with the same keys as compound
+```
+
+A `\cmpd` whose key never turns up in a `compound` environment or a
+`\declarecompound` is reported at the end of the run, because a typo would
+otherwise quietly take a number. A `\cmpd` in a chapter or section title is
+safe: the table of contents does not count as a mention, and PDF bookmarks
+show the number.
+
+| `numbering=` | |
+|---|---|
+| `mention` | the default: in the order of first mention |
+| `auto` | in the order of the `compound` environments (until version 6) |
+| `manual` | no numbering: the first argument is printed as it stands |
 
 **In a thesis** the second series is usually the appendix, and A1, A2, A3 reads
 better than S1, S2, S3:
@@ -168,7 +221,7 @@ better than S1, S2, S3:
 ### Families: 3a, 3b, 3c
 
 Compounds that belong together take one number of the series and are lettered
-in the order they appear:
+in the order they are first mentioned:
 
 ```latex
 \begin{compound}[family=anilides]{anilide-h}{N-Phenylbenzamide}      % -> 3a
@@ -177,8 +230,8 @@ in the order they appear:
 
 The family takes one number of the series at its first member, so a member you
 add much later still becomes `3c` instead of starting a new number. The number
-itself is not fixed: it is handed out in the order the compounds appear, so if
-you insert a new plain compound before the anilides, they shift from `3a, 3b`
+itself is not fixed: it is handed out in the order of first mention, so if
+you mention a new plain compound before the anilides, they shift from `3a, 3b`
 to `4a, 4b` on the next run, and every `\cmpd`/`\cmpds` reference to them
 follows.
 
@@ -199,6 +252,63 @@ collapsed into ranges:
 The order you type them in makes no difference — the package sorts by the
 numbers it handed out, main series before SI series. `rangemin=3` would leave
 pairs as `3a, 3b` instead of `3a–b`.
+
+## Compound numbers in drawings
+
+TeX cannot look inside a PDF image, so a small helper finds the places once.
+It runs with `texlua`, which comes with every TeX distribution (TeX Live,
+MiKTeX, MacTeX), so there is nothing to install.
+
+1. In ChemDraw (or anything else that writes PDF), write **`TMP1`**,
+   **`TMP2`** … as ordinary text where the compound numbers should go —
+   the size and place you want the numbers to have — and export as PDF.
+2. Run once, in the folder of your `.tex` file:
+
+   ```
+   texlua siproc-tmp.lua images
+   ```
+
+   It writes `images/siproc-placeholders.tex` with the place of every
+   placeholder in every PDF of the folder.
+3. Compile. Each placeholder is covered and the current compound number is
+   printed there, in bold, at the size the placeholder had.
+
+In a compound's own structure image, `TMP1` is the compound itself — no
+further input needed. Other drawings say which compound goes where, in the
+order TMP1, TMP2, TMP3 …:
+
+```latex
+\begin{figure}
+  \cmpdgraphics[width=\linewidth]{scheme1}{ketone, alcohol, ester}
+  \caption{...}
+\end{figure}
+
+\begin{compound}[replace={boc-amine, peptide}]{peptide}{...}  % its image shows two compounds
+\begin{procedure}[image=gp-c, replace={boronic-acid}]{C}{...}
+```
+
+`\cmpdgraphics` takes the same options as `\includegraphics`. Placeholders in
+a scheme count as mentions, so a scheme at the start of the results chapter
+numbers its compounds in the order TMP1, TMP2, TMP3.
+
+Run the script again after you change a drawing — the package notices (it
+keeps a checksum of every PDF) and leaves the old placeholders alone with a
+warning until you do. **With `--shell-escape` it runs the script by itself**,
+so then there is nothing to remember. The index file belongs to the project:
+commit or upload it together with the drawings (on Overleaf, where you cannot
+run commands, either upload it or turn on shell escape).
+
+| key | default | |
+|---|---|---|
+| `replace={...}` | — | compounds for TMP1, TMP2 … in the image of a `compound` or `procedure` |
+| `placeholdersize` | `drawing` | `drawing`: the number is as tall as the placeholder was; `text`: at the size of the text |
+| `placeholders` | `true` | `false` leaves every placeholder as it is |
+
+A placeholder with no compound, or a compound for a placeholder the drawing
+does not have, is reported in the log. Placeholders need PDF drawings; in
+PNG, JPEG or EPS there is no text to find. The placeholder text itself stays
+inside the drawing, under the cover: it is invisible, but a text search in
+the final PDF still finds it.
 
 ## Commands
 
@@ -254,6 +364,8 @@ homocoupling), `formula=`, `M=`, `parens=false`.
 |---|---|
 | `\cmpd{bromoanilide}` | the compound number in bold, linked |
 | `\cmpds{key1, key2, ...}` | several of them, sorted and collapsed into ranges |
+| `\cmpdgraphics[opts]{file}{key1, key2, ...}` | a drawing with its TMP1, TMP2 … replaced by compound numbers |
+| `\declarecompound[keys]{key}` | a numbered compound without an experimental entry |
 | `\procref{A}` | "General Procedure A", linked |
 | `\chem{CH2Cl2}` | a formula with its subscripts |
 | `\cname{tert-butyl N-benzylcarbamate}` | a name with its italics |
